@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دعوت به شب یلدا</title>
+<meta name="description" content="شما را به جشن بلندترین شب سال دعوت می‌کنیم">
+<meta name="theme-color" content="#4d131a">
+<!-- link preview in messengers (og:image must be an absolute URL once the card is hosted) -->
+<meta property="og:title" content="دعوت به شب یلدا">
+<meta property="og:description" content="شما را به جشن بلندترین شب سال دعوت می‌کنیم">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/main-bg.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%236e0f1c'/%3E%3Cpath d='M24 16l3-8 5 6 5-6 3 8z' fill='%234a0710'/%3E%3Ccircle cx='25' cy='30' r='5' fill='%23fff' opacity='.25'/%3E%3C/svg%3E">
+<!-- everything is local: fonts, three.js, images -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="preload" as="font" type="font/woff2" href="fonts/vazirmatn-arabic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/noto-nastaliq-urdu-arabic.woff2" crossorigin>
+<link rel="preload" as="image" href="img/el/paper.webp">
+<link rel="modulepreload" href="js/three.module.min.js">
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#d9d1c5;font-family:Vazirmatn,sans-serif;color:#4a0d16;-webkit-tap-highlight-color:transparent}
+.nast{font-family:"Noto Nastaliq Urdu",serif}
+@keyframes bob{50%{transform:translateY(6px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- music ---------- */
+#music{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:9;width:40px;height:40px;border-radius:50%;border:1px solid #e4ddd1;background:#fffc;color:#b01632;font-size:16px;cursor:pointer}
+#music.on{animation:spin 5s linear infinite}
+#music[hidden]{display:none}
+
+/* ---------- envelope (three.js in envelope.js; .flat is the no-WebGL fallback) ---------- */
+#tap{position:fixed;inset:0;z-index:20;background:#4d131a;cursor:pointer;transition:opacity 1.1s ease;overflow:hidden}
+#tap.hide{opacity:0;pointer-events:none}
+#tap:focus-visible{outline:2px solid #d8b46e;outline-offset:-6px}
+.stage{position:absolute;inset:0;perspective:1800px;opacity:0;transition:opacity .9s ease}
+.ready .stage{opacity:1}
+.env3d,.lay{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.flat .flap{will-change:transform,opacity;backface-visibility:hidden;transition:transform 1.9s cubic-bezier(.62,0,.22,1) .3s,opacity .55s ease 1.45s}
+.flat .flap.left{transform-origin:0 50%}
+.flat .flap.right{transform-origin:100% 50%}
+.flat.opening .flap.left{transform:rotateY(-90deg);opacity:0}
+.flat.opening .flap.right{transform:rotateY(90deg);opacity:0}
+.flat .seal{transform-origin:50% 50%;transition:transform .7s cubic-bezier(.3,0,.2,1),opacity .55s ease .15s}
+.flat.opening .seal{transform:scale(1.14);opacity:0}
+.tapHint{position:absolute;bottom:4.5%;left:0;right:0;text-align:center;color:#d8b46e;font-size:.8rem;font-weight:300;letter-spacing:0;opacity:0;transition:opacity 1s .6s;pointer-events:none}
+.tapHint::before,.tapHint::after{content:"";display:inline-block;width:28px;height:1px;background:#d8b46e80;vertical-align:middle;margin:0 10px}
+.ready .tapHint{opacity:.9}
+.opening .tapHint{opacity:0;transition:opacity .3s}
+
+/* ---------- main page ---------- */
+.page{--u:calc(min(100vw,440px)/598);position:relative;max-width:440px;height:100svh;margin:0 auto;overflow:hidden;background:#ece2d3;
+  transform:translateY(50px) scale(.96);transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.page.in{transform:none}
+.hero{position:relative;height:100%;min-height:560px;overflow:hidden}
+.paper{position:absolute;inset:0;background:#ece2d3 url(img/el/paper.webp) center/cover}
+.hero.fallback .paper{background-image:url(img/main-bg.webp)}   /* whole collage as one image if WebGL is unavailable */
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+
+/* content steps, between the top and bottom decorations */
+.slides{position:absolute;left:0;right:0;top:calc(250*var(--u));bottom:calc(330*var(--u));z-index:2;touch-action:none}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 30px;pointer-events:none}
+.slide.active{pointer-events:auto}
+.fit{display:flex;flex-direction:column;align-items:center;width:100%;transform-origin:50% 50%;scale:var(--fit,1)}
+.fit>*{opacity:0;transform:translateY(var(--from,28px));filter:blur(3px);transition:opacity .6s ease,transform .95s cubic-bezier(.2,.75,.2,1),filter .7s ease}
+.slide.active .fit>*{opacity:1;transform:none;filter:none}
+.slide.active .fit>*:nth-child(2){transition-delay:.1s}.slide.active .fit>*:nth-child(3){transition-delay:.2s}.slide.active .fit>*:nth-child(4){transition-delay:.3s}
+.slide.active .fit>*:nth-child(5){transition-delay:.4s}.slide.active .fit>*:nth-child(6){transition-delay:.5s}.slide.active .fit>*:nth-child(7){transition-delay:.6s}
+.slide.out-up .fit>*{opacity:0;transform:translateY(-28px);filter:blur(3px);transition-duration:.45s,.6s,.45s;transition-delay:0s}
+.slide.out-down .fit>*{opacity:0;transform:translateY(28px);filter:blur(3px);transition-duration:.45s,.6s,.45s;transition-delay:0s}
+.slide.no-t .fit>*{transition:none!important}
+
+.pre{font-size:.85rem;color:#8a5a5e;margin-bottom:-4px}
+.title{font-size:2.9rem;line-height:1.9;color:#c4122f;font-weight:400}
+.couple{display:flex;align-items:center;gap:16px;font-size:1.5rem;line-height:2;margin-bottom:6px;color:#3a0a10}
+.couple i{font-style:normal;font-size:1rem;color:#a2343f}
+.msg{font-size:.86rem;line-height:2.15;max-width:300px;color:#5a2a2e;margin-top:4px;font-weight:400}
+.orn{display:flex;align-items:center;gap:8px;margin:10px 0 6px}
+.orn i{width:34px;height:1px;background:#6e0f1c55}
+.orn b{width:6px;height:6px;rotate:45deg;background:#6e0f1c}
+.poem{font-size:.88rem;line-height:2.15;color:#3a0a10;width:100%;max-width:300px}
+.bt{display:flex;flex-direction:column;margin-bottom:6px}
+.bt span:first-child{align-self:flex-start}
+.bt span:last-child{align-self:flex-end}
+.by{font-size:.8rem;color:#8a5a5e;margin-top:6px}
+.photo{position:relative;width:172px;height:218px;margin:10px auto 30px;border-radius:999px 999px 10px 10px;background:#e7dccb center/cover;border:3px solid #f7efe2;
+  box-shadow:0 0 0 1px #b08a45,0 0 0 8px #ece2d3,0 0 0 9px #6e0f1c66,0 18px 34px #4a0d1630;display:grid;place-items:center;color:#8a5a5e;font-size:.8rem}
+.photo::before{content:"";position:absolute;inset:-17px;border:1px solid #6e0f1c40;border-radius:999px 999px 16px 16px;pointer-events:none}
+.photo::after{content:"";position:absolute;left:50%;top:-22px;width:9px;height:9px;rotate:45deg;translate:-50% 0;background:#b08a45;border:2px solid #ece2d3;box-sizing:content-box;pointer-events:none}
+.photo.has-img{color:transparent}
+.photo[hidden]{display:none}
+.when{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;width:100%;max-width:290px;margin-top:2px}
+.when .side{border-block:1px solid #6e0f1c66;padding:7px 0;font-size:.9rem}
+.when .mid{color:#6e0f1c;line-height:1.15}
+.when .mid b{display:block;font-size:2rem;font-weight:600}
+.when .mid span{font-size:.75rem}
+.addr{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;font-size:.95rem;line-height:1.8}
+.pin{width:18px;height:18px;flex:none}
+.btn{display:inline-block;margin-top:18px;padding:12px 32px;border-radius:30px;background:#6e0f1c;color:#f3e9dc;text-decoration:none;font-size:.88rem;box-shadow:0 8px 20px #6e0f1c33}
+.btn[hidden]{display:none}
+
+.nav{position:absolute;left:0;right:0;bottom:calc(292*var(--u));z-index:2;display:flex;justify-content:center;opacity:0;transition:opacity 1s 2.2s;pointer-events:none}
+.in .nav{opacity:1}
+.hint{animation:bob 2s ease-in-out infinite;transition:opacity .4s}
+.nav.last .hint{opacity:0}
+.dots{position:absolute;right:max(4px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;opacity:0;transition:opacity 1s 2.2s}
+.in .dots{opacity:1}
+/* 24px-wide hit area around each visible dot */
+.dots button{all:unset;box-sizing:border-box;width:24px;height:24px;display:grid;place-items:center;cursor:pointer}
+.dots button::before{content:"";width:6px;height:6px;border-radius:50%;background:#6e0f1c33;transition:all .5s}
+.dots button.on::before{height:20px;border-radius:4px;background:#6e0f1c}
+.dots button:focus-visible{outline:2px solid #6e0f1c;outline-offset:-3px;border-radius:6px}
+#music:focus-visible,.btn:focus-visible{outline:2px solid #6e0f1c;outline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){
+  .fit>*{filter:none!important;transform:none!important}
+  .page{transform:none;transition:none}
+  #music.on,.hint{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div id="tap" role="button" tabindex="0" aria-label="باز کردن کارت دعوت">
+  <div class="stage"></div>
+  <p class="tapHint">برای باز کردن لمس کنید</p>
+</div>
+<button id="music" type="button" aria-label="پخش یا توقف موزیک" aria-pressed="false">♪</button>
+<audio id="a" preload="metadata"></audio>
+
+<main class="page" id="page">
+  <section class="hero" id="hero">
+    <div class="paper"></div>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="slides" id="slides">
+      <div class="slide"><div class="fit">
+        <p class="pre nast">به نام خداوند مهر</p>
+        <h1 class="title nast">شب یلدا</h1>
+        <div class="couple nast"><span data-k="name1"></span><i>و</i><span data-k="name2"></span></div>
+        <p class="msg" data-k="invite"></p>
+        <div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
+        <div class="poem nast">
+          <div class="bt"><span>دزدیده چون جان می‌روی اندر میانِ جانِ من</span><span>سروِ خرامانِ منی ای رونقِ بستانِ من</span></div>
+          <div class="bt"><span>تا آمدی اندر برم شد کفر و ایمان چاکرم</span><span>ای دیدنِ تو دینِ من وی رویِ تو ایمانِ من</span></div>
+        </div>
+        <p class="by">مولانا</p>
+      </div></div>
+      <div class="slide"><div class="fit">
+        <div class="photo" id="photo" role="img" aria-label="عکس ما" hidden>عکس شما</div>
+        <div class="when">
+          <div class="side" data-k="weekday"></div>
+          <div class="mid"><b data-k="day"></b><span data-k="month"></span></div>
+          <div class="side" data-k="time"></div>
+        </div>
+        <p class="addr"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#6e0f1c"/><circle cx="12" cy="9" r="2.6" fill="#efe6d8"/></svg><span data-k="address"></span></p>
+        <a class="btn" id="map" target="_blank" rel="noopener">مسیریابی روی نقشه</a>
+      </div></div>
+    </div>
+    <div class="dots" id="dots" role="tablist" aria-label="صفحه‌ها"></div>
+    <div class="nav" id="nav" aria-hidden="true"><div class="hint"><svg width="14" height="8" viewBox="0 0 14 8"><path d="M1 1l6 6 6-6" fill="none" stroke="#8a5a5e" stroke-width="1.4"/></svg></div></div>
+  </section>
+</main>
+
+<script>
+/* ======================================================================
+   محتوای کارت — فقط همین بخش را ویرایش کنید
+   ====================================================================== */
+const CONFIG = {
+  name1:   'محمد',
+  name2:   'یگانه',
+  weekday: 'یکشنبه',
+  day:     '۲۹',
+  month:   'آذر ۱۴۰۵',
+  time:    'ساعت ۱۸ تا ۲۱',
+  address: 'مشهد، هتل مجلل پردیسان، تالار ضیافت',
+  mapUrl:  'https://nshn.ir/fd_b1JYhpJFhEx',               // لینک نشان / بلد / گوگل‌مپ
+  invite:  'در بلندترین شب سال، به شوق باهم‌بودن و بهانه‌ی مهر و محبت، مشتاق دیدار شما عزیزان هستیم تا در کنار یکدیگر شبی خاطره‌انگیز و سرشار از شادی را رقم بزنیم.',
+  photo:   'img/us.webp',
+  photoZoom: '112% auto',      // بزرگ‌نمایی عکس (cover = بدون برش اضافه)
+  photoPos:  '0% 0%',         // محل برش: راست/چپ و بالا/پایین            // مثلاً 'img/us.jpg'
+  music:   'music.mp3',        // اگر فایل نباشد، دکمه‌ی موزیک پنهان می‌شود
+  musicStart: 37,              // ثانیه‌ی شروع (و برگشت در تکرار)
+};
+</script>
+<script src="lux.js"></script>
+<script>
+// ---------- fill content ----------
+document.querySelectorAll('[data-k]').forEach(el => el.textContent = CONFIG[el.dataset.k] || '');
+const photo = document.getElementById('photo');
+// with a photo: show it; without one: the invitation text takes its place
+if (CONFIG.photo) { photo.style.backgroundImage = `url("${CONFIG.photo}")`; photo.style.backgroundSize = CONFIG.photoZoom || 'cover'; photo.style.backgroundPosition = CONFIG.photoPos || 'center'; photo.classList.add('has-img'); photo.hidden = false; }
+const mapBtn = document.getElementById('map');
+if (CONFIG.mapUrl) mapBtn.href = CONFIG.mapUrl; else mapBtn.hidden = true;
+
+// ---------- music ----------
+const page = document.getElementById('page'), tap = document.getElementById('tap'), hero = document.getElementById('hero');
+const audio = document.getElementById('a'), music = document.getElementById('music');
+let musicOk = !!CONFIG.music;
+const START = CONFIG.musicStart || 0;
+if (musicOk) {
+  audio.src = CONFIG.music; audio.addEventListener('error', () => { musicOk = false; music.hidden = true; });
+  const seek = () => { try { if (audio.currentTime < START && audio.duration > START) audio.currentTime = START; } catch (e) {} };
+  audio.addEventListener('loadedmetadata', seek);
+  audio.addEventListener('ended', () => { audio.currentTime = START; audio.play().catch(() => {}); });   // loop from START, not from 0
+}
+else music.hidden = true;
+const play = () => musicOk && (audio.currentTime < START && audio.readyState >= 1 && (audio.currentTime = START), audio.play()).then(() => { music.classList.add('on'); music.setAttribute('aria-pressed', 'true'); }).catch(() => {});
+music.onclick = () => { if (audio.paused) play(); else { audio.pause(); music.classList.remove('on'); music.setAttribute('aria-pressed', 'false'); } };
+document.addEventListener('visibilitychange', () => { if (document.hidden && !audio.paused) { audio.pause(); audio.dataset.resume = 1; } else if (!document.hidden && audio.dataset.resume) { delete audio.dataset.resume; play(); } });
+
+// ---------- open the envelope ----------
+function openCard() {
+  if (!tap.classList.contains('ready') || tap.classList.contains('opening')) return;
+  tap.classList.add('opening'); play();
+  setTimeout(() => page.classList.add('in'), 1150);
+  setTimeout(() => tap.classList.add('hide'), 1300);
+  setTimeout(() => tap.remove(), 2600);
+}
+tap.addEventListener('click', openCard);
+tap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); } });
+
+// fallback envelope (plain layers + CSS) when WebGL / three.js is not available
+window.envFallback = function () {
+  if (tap.classList.contains('ready')) return;
+  const u = LUX.build(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 2));
+  tap.classList.add('flat');
+  tap.querySelector('.stage').innerHTML =
+    `<img class="lay" src="${u.body}" alt=""><img class="lay flap left" src="${u.left}" alt=""><img class="lay flap right" src="${u.right}" alt=""><img class="lay seal" src="${u.seal}" alt="">`;
+  tap.classList.add('ready');
+};
+window.sceneFallback = () => { if (!hero.classList.contains('scene-ready')) hero.classList.add('fallback'); };
+setTimeout(() => { if (!window.__envStarted && !tap.classList.contains('ready')) envFallback(); sceneFallback(); }, 6000);
+
+// ---------- shrink a step if it does not fit between the decorations ----------
+function fitSlides() {
+  const box = document.getElementById('slides'), avail = box.clientHeight - 8;
+  box.querySelectorAll('.fit').forEach(f => { f.style.setProperty('--fit', 1); f.style.setProperty('--fit', Math.min(1, avail / f.offsetHeight).toFixed(3)); });
+}
+addEventListener('resize', fitSlides); addEventListener('load', fitSlides);
+document.fonts && document.fonts.ready.then(fitSlides);
+
+// ---------- swipe / wheel / keys between the two steps ----------
+(function () {
+  const box = document.getElementById('slides'), slides = [...box.querySelectorAll('.slide')], nav = document.getElementById('nav'), dots = document.getElementById('dots');
+  slides.forEach((_, i) => { const d = document.createElement('button'); d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', 'صفحه‌ی ' + (i + 1)); dots.appendChild(d); });
+  let cur = -1, lock = false;
+  function show(i) {
+    if (lock || i < 0 || i >= slides.length || i === cur) return;
+    const dir = cur < 0 || i > cur ? 1 : -1, a = slides[cur], b = slides[i];
+    if (a) { a.classList.remove('active'); a.classList.add(dir > 0 ? 'out-up' : 'out-down'); a.setAttribute('aria-hidden', 'true'); setTimeout(() => a.classList.remove('out-up', 'out-down'), 700); }
+    b.classList.add('no-t'); b.classList.remove('out-up', 'out-down'); b.style.setProperty('--from', (dir > 0 ? 28 : -28) + 'px'); void b.offsetWidth; b.classList.remove('no-t');
+    b.classList.add('active'); b.removeAttribute('aria-hidden'); cur = i;
+    [...dots.children].forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i); });
+    nav.classList.toggle('last', i === slides.length - 1);
+    lock = true; setTimeout(() => lock = false, 850);
+  }
+  slides.forEach(s => s.setAttribute('aria-hidden', 'true'));
+  const start = () => setTimeout(() => show(0), 900);
+  if (page.classList.contains('in')) start();
+  else new MutationObserver((m, o) => { if (page.classList.contains('in')) { o.disconnect(); start(); } }).observe(page, { attributes: true, attributeFilter: ['class'] });
+  let acc = 0, wt;
+  addEventListener('wheel', e => { e.preventDefault(); acc += e.deltaY; clearTimeout(wt); wt = setTimeout(() => acc = 0, 200); if (Math.abs(acc) > 40) { show(cur + (acc > 0 ? 1 : -1)); acc = 0; } }, { passive: false });
+  let y0 = null;
+  addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  addEventListener('touchend', e => { if (y0 == null) return; const dy = y0 - e.changedTouches[0].clientY; if (Math.abs(dy) > 40) show(cur + (dy > 0 ? 1 : -1)); y0 = null; }, { passive: true });
+  addEventListener('keydown', e => { if (tap.isConnected || e.target.closest('button,a')) return; if (['ArrowDown', 'PageDown', ' '].includes(e.key)) show(cur + 1); if (['ArrowUp', 'PageUp'].includes(e.key)) show(cur - 1); });
+  dots.addEventListener('click', e => { const k = [...dots.children].indexOf(e.target.closest('button')); if (k >= 0) show(k); });
+  window.goSlide = show;
+})();
+</script>
+<script type="module" src="envelope.js"></script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>
