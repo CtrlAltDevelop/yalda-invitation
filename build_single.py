@@ -28,18 +28,24 @@ html = html.replace('<link rel="stylesheet" href="fonts/fonts.css">', f'<style>{
 # preloads are pointless once everything is inline
 html = re.sub(r'<link rel="(?:preload|modulepreload)"[^>]*>\n?', '', html)
 html = html.replace('<meta property="og:image" content="img/main-bg.webp">\n', '')
-# three.js through the import map (data: module URL, shared by both module scripts)
-html = html.replace('{"imports":{"three":"./js/three.module.min.js"}}',
-                    '{"imports":{"three":"%s"}}' % uri('js/three.module.min.js'))
+# three.js: no import map / data: modules (not supported everywhere, e.g. older iOS and in-app browsers).
+# The module's single trailing `export{a as X,...}` becomes `window.__THREE_NS = {X: a, ...}` inside a function.
+three = rd('js/three.module.min.js')
+m = re.search(r'export\{([^}]*)\};?\s*$', three)
+pairs = [x.split(' as ') for x in m.group(1).split(',')]
+ns = ','.join(f'{(b[0] if b else a).strip()}:{a.strip()}' for a, *b in pairs)
+three = three[:m.start()] + f'window.__THREE_NS={{{ns}}};'
+html = re.sub(r'<script type="importmap">.*?</script>\n?', '', html)
+html = html.replace('<script src="lux.js"></script>', '<script>(function(){' + three + '})();</script>\n<script src="lux.js"></script>')
 # scripts
 html = html.replace('<script src="lux.js"></script>', '<script>' + rd('lux.js') + '</script>')
 for name in ('envelope.js', 'scene.js'):
     html = html.replace(f'<script type="module" src="{name}"></script>',
-                        '<script type="module">' + inline_assets(rd(name)) + '</script>')
+                        '<script type="module">' + inline_assets(rd(name)).replace("import * as THREE from 'three';", 'const THREE = window.__THREE_NS;') + '</script>')
 # music: embed, and play through a blob URL (seeking to musicStart needs a seekable source on iOS)
 html = html.replace("music:   'music.mp3',", "music:   '%s'," % uri('music.mp3'))
 html = html.replace("audio.src = CONFIG.music;",
-                    "fetch(CONFIG.music).then(r => r.blob()).then(b => { audio.src = URL.createObjectURL(b); }).catch(() => { musicOk = false; music.hidden = true; });")
+                    "try { const bin = atob(CONFIG.music.split(',')[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); audio.src = URL.createObjectURL(new Blob([u8], { type: 'audio/mpeg' })); } catch (e) { audio.src = CONFIG.music; }")
 html = inline_assets(html)
 
 out = os.path.join(ROOT, 'yalda.html')
