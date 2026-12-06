@@ -264,7 +264,8 @@ document.fonts && document.fonts.ready.then(fitSlides);
 (function () {
   const box = document.getElementById('slides'), slides = [...box.querySelectorAll('.slide')], nav = document.getElementById('nav'), dots = document.getElementById('dots');
   slides.forEach((_, i) => { const d = document.createElement('button'); d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', 'صفحه‌ی ' + (i + 1)); dots.appendChild(d); });
-  let cur = -1, lock = false;
+  let cur = -1, lock = false, autoTimer = null, autoDone = false;
+  const AUTO_NEXT_MS = 10000;   // stay on step 1 this long without a swipe -> go to step 2 by itself (once)
   function show(i) {
     if (lock || i < 0 || i >= slides.length || i === cur) return;
     const dir = cur < 0 || i > cur ? 1 : -1, a = slides[cur], b = slides[i];
@@ -274,6 +275,9 @@ document.fonts && document.fonts.ready.then(fitSlides);
     [...dots.children].forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i); });
     nav.classList.toggle('last', i === slides.length - 1);
     lock = true; setTimeout(() => lock = false, 850);
+    clearTimeout(autoTimer);
+    if (i === 0 && !autoDone) autoTimer = setTimeout(() => { autoDone = true; show(1); }, AUTO_NEXT_MS);
+    else if (i > 0) autoDone = true;
   }
   slides.forEach(s => s.setAttribute('aria-hidden', 'true'));
   const start = () => setTimeout(() => show(0), 900);
