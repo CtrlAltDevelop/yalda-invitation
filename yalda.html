@@ -153,7 +153,8 @@
 <style>
 *{box-sizing:border-box;margin:0}
 :root{color-scheme:only light;--fs:1.1}   /* ضریب اندازه‌ی همه‌ی فونت‌ها: 1 = پیش‌فرض، 1.1 = ۱۰٪ بزرگ‌تر */
-html{font-size:calc(16px*var(--fs))}
+/* --tsc = text scale the phone applies (Android "font size" setting etc.); measured in JS and divided out so the card looks the same everywhere */
+html{font-size:calc(16px*var(--fs)/var(--tsc,1));-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:#d9d1c5;font-family:Vazirmatn,sans-serif;color:#4a0d16;-webkit-tap-highlight-color:transparent}
 .nast{font-family:"Noto Nastaliq Urdu",serif}
@@ -512,8 +513,22 @@ window.envFallback = function () {
 window.sceneFallback = () => { if (!hero.classList.contains('scene-ready')) hero.classList.add('fallback'); };
 setTimeout(() => { if (!window.__envStarted && !tap.classList.contains('ready')) envFallback(); sceneFallback(); }, 6000);
 
+// ---------- cancel the phone's own font-size setting ----------
+// a 100px box sized in em shows how much the system scales text (1 = none); divide it out of the root size
+function neutralizeTextScale() {
+  const p = document.createElement('div');
+  p.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;font-size:100px;width:1em;height:1px;left:-999px';
+  document.documentElement.appendChild(p);
+  const k = p.getBoundingClientRect().width / 100;
+  p.remove();
+  const root = document.documentElement.style;
+  if (k > 0.5 && k < 3 && Math.abs(k - 1) > 0.01) root.setProperty('--tsc', k.toFixed(3)); else root.removeProperty('--tsc');
+}
+neutralizeTextScale();
+
 // ---------- shrink a step if it does not fit between the decorations ----------
 function fitSlides() {
+  neutralizeTextScale();
   const box = document.getElementById('slides'), avail = box.clientHeight - 8;
   box.querySelectorAll('.fit').forEach(f => { f.style.setProperty('--fit', 1); f.style.setProperty('--fit', Math.min(1, avail / f.offsetHeight).toFixed(3)); });
 }
