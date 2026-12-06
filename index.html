@@ -95,14 +95,15 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
 .orn i{width:calc(34*var(--p));height:1px;background:#6e0f1c55}
 .orn b{width:calc(6*var(--p));height:calc(6*var(--p));rotate:45deg;background:#6e0f1c}
 .poem{font-size:.96rem;line-height:1.85;color:#3a0a10;width:100%}
+.poem .bt span{--w:114%;-webkit-mask-image:linear-gradient(to left,#000 calc(var(--w) - 14%),#0000002e var(--w));mask-image:linear-gradient(to left,#000 calc(var(--w) - 14%),#0000002e var(--w))}   /* نوشته‌شدن از راست به چپ */
 .bt{display:flex;flex-direction:column;margin-bottom:calc(6*var(--p))}
 .bt span:first-child{align-self:flex-start}
 .bt span:last-child{align-self:flex-end}
 .by{font-size:.88rem;color:#8a5a5e;margin-top:calc(6*var(--p))}
-.photo{position:relative;width:calc(172*var(--p));height:calc(218*var(--p));margin:calc(10*var(--p)) auto calc(30*var(--p));border-radius:calc(999*var(--p)) calc(999*var(--p)) calc(10*var(--p)) calc(10*var(--p));background:#e7dccb center/cover;border:3px solid #f7efe2;
-  box-shadow:0 0 0 1px #b08a45,0 0 0 calc(8*var(--p)) #ece2d3,0 0 0 calc(9*var(--p)) #6e0f1c66,0 calc(18*var(--p)) calc(34*var(--p)) #4a0d1630;display:grid;place-items:center;color:#8a5a5e;font-size:.8rem}
-.photo::before{content:"";position:absolute;inset:calc(-17*var(--p));border:1px solid #6e0f1c40;border-radius:calc(999*var(--p)) calc(999*var(--p)) calc(16*var(--p)) calc(16*var(--p));pointer-events:none}
-.photo::after{content:"";position:absolute;left:50%;top:calc(-22*var(--p));width:calc(9*var(--p));height:calc(9*var(--p));rotate:45deg;translate:-50% 0;background:#b08a45;border:2px solid #ece2d3;box-sizing:content-box;pointer-events:none}
+.photo{position:relative;width:calc(262*var(--p));aspect-ratio:900/757;margin:calc(16*var(--p)) auto calc(32*var(--p));border-radius:calc(6*var(--p));background:#e7dccb center/cover;border:calc(4*var(--p)) solid #f7efe2;
+  box-shadow:0 0 0 1px #b08a45,0 0 0 calc(7*var(--p)) #ece2d3,0 0 0 calc(8*var(--p)) #6e0f1c80,0 0 0 calc(10*var(--p)) #ece2d3,0 0 0 calc(11*var(--p)) #b08a45,0 calc(18*var(--p)) calc(34*var(--p)) #4a0d1640;display:grid;place-items:center;color:#8a5a5e;font-size:.8rem}
+.photo::before{content:"";position:absolute;inset:0;border:1px solid #b08a45;border-radius:calc(2*var(--p));box-shadow:inset 0 0 calc(18*var(--p)) #4a0d1640;pointer-events:none}
+.photo::after{content:"";position:absolute;left:50%;top:calc(-19*var(--p));width:calc(9*var(--p));height:calc(9*var(--p));rotate:45deg;translate:-50% 0;background:#b08a45;border:2px solid #ece2d3;box-sizing:content-box;pointer-events:none}
 .photo.has-img{color:transparent}
 .photo[hidden]{display:none}
 .when{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(10*var(--p));width:100%;max-width:calc(290*var(--p));margin-top:2px}
@@ -164,9 +165,7 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
         <div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
         <div class="poem nast">
           <div class="bt"><span>دزدیده چون جان می‌روی اندر میانِ جانِ من</span><span>سروِ خرامانِ منی ای رونقِ بستانِ من</span></div>
-          <div class="bt"><span>تا آمدی اندر برم شد کفر و ایمان چاکرم</span><span>ای دیدنِ تو دینِ من وی رویِ تو ایمانِ من</span></div>
         </div>
-        <p class="by">مولانا</p>
       </div></div>
       <div class="slide"><div class="fit">
         <div class="photo" id="photo" role="img" aria-label="عکس محمد و یگانه" hidden>عکس شما</div>
@@ -195,13 +194,15 @@ const CONFIG = {
   day:     '۲۹',
   month:   'آذر ۱۴۰۵',
   time:    'ساعت ۱۸ تا ۲۱',
-  address: 'مشهد، هتل مجلل پردیسان، تالار ضیافت',
+  address: 'مشهد، بلوار کلانتری، هتل مجلل پردیسان',
   mapUrl:  'https://nshn.ir/fd_b1JYhpJFhEx',               // لینک نشان / بلد / گوگل‌مپ
-  invite:  'در بلندترین شب سال، به شوق باهم‌بودن و بهانه‌ی مهر و محبت، مشتاق دیدار شما عزیزان هستیم تا در کنار یکدیگر شبی خاطره‌انگیز و سرشار از شادی را رقم بزنیم.',
-  photo:   'img/us2.webp',
+  invite:  'در بلندترین شب سال، به شوق باهم‌بودن و مهرورزی، مشتاق دیدار شما عزیزانیم.',
+  photo:   'img/us3.webp',
   photoZoom: 'cover',        // بزرگ‌نمایی عکس (cover = بدون برش اضافه)
-  photoPos:  'center top',         // محل برش: راست/چپ و بالا/پایین            // مثلاً 'img/us.jpg'
+  photoPos:  'center',         // محل برش: راست/چپ و بالا/پایین            // مثلاً 'img/us.jpg'
   music:   'music.mp3',        // اگر فایل نباشد، دکمه‌ی موزیک پنهان می‌شود
+  poemDelay: 3,                     // تأخیر شروع نوشتن بعد از شروع آهنگ (ثانیه)
+  poemDur: [7, 9],                  // مدت نوشته‌شدن هر مصرع (ثانیه)، به ترتیب؛ پشت‌سرهم و از شروع آهنگ
   musicStart: 39,              // ثانیه‌ی شروع (و برگشت در تکرار)
 };
 </script>
@@ -223,12 +224,29 @@ const START = CONFIG.musicStart || 0;
 if (musicOk) {
   audio.src = CONFIG.music; audio.addEventListener('error', () => { musicOk = false; music.hidden = true; });
   const seek = () => { try { if (audio.currentTime < START && audio.duration > START) audio.currentTime = START; } catch (e) {} };
-  audio.addEventListener('loadedmetadata', seek);
+  ['loadedmetadata', 'canplay', 'playing'].forEach(ev => audio.addEventListener(ev, seek));   // retry: a first seek can be ignored before the data is ready
+  // servers without Range support can't seek to an unbuffered spot (music starts at 0) -> play from a local blob instead
+  if (!CONFIG.music.startsWith('data:')) fetch(CONFIG.music).then(r => r.blob()).then(b => { const t = audio.currentTime, was = !audio.paused; audio.src = URL.createObjectURL(b); audio.currentTime = Math.max(t, 0); if (was) audio.play().catch(() => {}); }).catch(() => {});
   audio.addEventListener('ended', () => { audio.currentTime = START; audio.play().catch(() => {}); });   // loop from START, not from 0
 }
 else music.hidden = true;
 const play = () => musicOk && (audio.currentTime < START && audio.readyState >= 1 && (audio.currentTime = START), audio.play()).then(() => { music.classList.add('on'); music.setAttribute('aria-pressed', 'true'); }).catch(() => {});
 music.onclick = () => { if (audio.paused) play(); else { audio.pause(); music.classList.remove('on'); music.setAttribute('aria-pressed', 'false'); } };
+// ---------- poem: written line by line, driven by the song's clock ----------
+(() => {
+  const lines = [...document.querySelectorAll('.poem .bt span')], DUR = [].concat(CONFIG.poemDur || 6);
+  if (!lines.length) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t0 = performance.now();
+  // seconds since the song's start point; with no music playing, its own clock
+  const clock = () => (musicOk && (!audio.paused || audio.currentTime >= START)) ? audio.currentTime - START : (performance.now() - t0) / 1000;
+  (function tick() {
+    const t = clock();
+    let at = CONFIG.poemDelay || 0;
+    lines.forEach((el, i) => { const d = DUR[i] ?? DUR[DUR.length - 1], p = still ? 1 : Math.min(1, Math.max(0, (t - at) / d)); at += d; el.style.setProperty('--w', (p * 114) + '%'); });
+    requestAnimationFrame(tick);
+  })();
+})();
 document.addEventListener('visibilitychange', () => { if (document.hidden && !audio.paused) { audio.pause(); audio.dataset.resume = 1; } else if (!document.hidden && audio.dataset.resume) { delete audio.dataset.resume; play(); } });
 
 // ---------- open the envelope ----------
@@ -297,7 +315,7 @@ document.fonts && document.fonts.ready.then(fitSlides);
   const box = document.getElementById('slides'), slides = [...box.querySelectorAll('.slide')], nav = document.getElementById('nav'), dots = document.getElementById('dots');
   slides.forEach((_, i) => { const d = document.createElement('button'); d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', 'صفحه‌ی ' + (i + 1)); dots.appendChild(d); });
   let cur = -1, lock = false, autoTimer = null, autoDone = false;
-  const AUTO_NEXT_MS = 10000;   // stay on step 1 this long without a swipe -> go to step 2 by itself (once)
+  const AUTO_NEXT_MS = 16000;   // stay on step 1 this long without a swipe -> go to step 2 by itself (once)
   function show(i) {
     if (lock || i < 0 || i >= slides.length || i === cur) return;
     const dir = cur < 0 || i > cur ? 1 : -1, a = slides[cur], b = slides[i];
