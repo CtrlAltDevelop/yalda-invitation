@@ -139,6 +139,7 @@ addEventListener('deviceorientation', e => {
 function frame(now) {
   requestAnimationFrame(frame);
   if (!nodes.length) return;
+  if (!started && !STATIC) return;   // nothing is visible until the envelope opens: do not burn battery rendering it
   const t = STATIC ? 99 : started ? (now - t0) / 1000 : 0;
   tilt.x += (tilt.tx - tilt.x) * .05; tilt.y += (tilt.ty - tilt.y) * .05;
   const drift = (STATIC || CALM) ? { x: 0, y: 0 } : { x: Math.sin(now / 4200) * .25, y: Math.cos(now / 5300) * .2 };

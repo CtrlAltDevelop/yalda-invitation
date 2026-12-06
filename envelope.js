@@ -49,8 +49,22 @@ function vignetteTex() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+const radialTex = (stops, size = 64) => {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+};
+const dotT = radialTex([[0, 'rgba(255,255,255,1)'], [.35, 'rgba(255,255,255,.55)'], [1, 'rgba(255,255,255,0)']]);
+const glowT = radialTex([[0, 'rgba(255,255,255,.95)'], [.4, 'rgba(255,255,255,.35)'], [1, 'rgba(255,255,255,0)']], 128);
+// parallax: finger / mouse / device tilt move the camera a little, so the envelope reads as a real object in space
+const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener('pointermove', e => { tilt.tx = (e.clientX / innerWidth - .5) * 2; tilt.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true });
+addEventListener('deviceorientation', e => { if (e.gamma == null) return; tilt.tx = Math.max(-1, Math.min(1, e.gamma / 25)); tilt.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 25)); }, { passive: true });
+
 async function build() {
-  W = innerWidth; H = innerHeight;
+  // size from the stage element itself (it follows the card size via CSS), so canvas and layout can never disagree
+  W = stage.clientWidth || innerWidth; H = stage.clientHeight || innerHeight;
   renderer.setSize(W, H, false);
   const D = H * 1.5;
   camera.fov = 2 * Math.atan(H / 2 / D) * 180 / Math.PI;
@@ -80,7 +94,17 @@ async function build() {
   const vig = new THREE.Mesh(plane(), new THREE.MeshBasicMaterial({ map: vignetteTex(), transparent: true, depthTest: false, depthWrite: false }));
   vig.renderOrder = 4; root.add(vig);
 
-  parts = { root, body, leftHinge, rightHinge, left, right, sealG, seal, vig };
+  // golden dust floating in front of the paper, and a flare that bursts when the seal breaks
+  const DN = 70, dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DN * 3), 3));
+  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ map: dotT, color: 0xffd9a0, size: W * .022, sizeAttenuation: true, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+  dust.renderOrder = 5; dust.frustumCulled = false; root.add(dust);
+  const dd = Array.from({ length: DN }, () => ({ x: (Math.random() - .5) * W * 1.1, y: (Math.random() - .5) * H * 1.05, z: 30 + Math.random() * 120,
+    s: .2 + Math.random() * .6, a: Math.random() * 6.28, dx: Math.random() - .5, dy: Math.random() - .5 }));
+  const flare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: 0xffe0a0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+  flare.position.z = 60; flare.renderOrder = 6; flare.scale.set(W * .4, W * .4, 1); root.add(flare);
+
+  parts = { D, W, H, dust, dd, flare, root, body, leftHinge, rightHinge, left, right, sealG, seal, vig };
   tap.classList.add('ready');
 }
 
@@ -98,6 +122,10 @@ function frame(now) {
     const b = 1 + Math.sin(now / 1100) * .012;
     p.sealG.scale.set(b, b, 1);
     sun.position.x = -.35 + Math.sin(now / 2600) * .06;
+    p.dust.material.opacity = Math.min(.8, p.dust.material.opacity + .01);
+    const pos = p.dust.geometry.attributes.position;
+    p.dd.forEach((d, i) => pos.setXYZ(i, d.x + Math.sin(now / 1000 * d.s + d.a) * 14, ((d.y + now / 1000 * d.s * 14 + p.H / 2) % p.H) - p.H / 2, d.z));
+    pos.needsUpdate = true;
   } else {
     const t = (now - startT) / 1000;
     // seal: lifts towards the viewer, then fades
@@ -112,7 +140,18 @@ function frame(now) {
     const fo = 1 - easeOut((t - 1.45) / .55);
     p.left.material.opacity = p.right.material.opacity = fo;
     p.vig.material.opacity = 1 - easeOut((t - .4) / .8);
+    // flare + dust burst out of the seal, camera pushes in
+    p.flare.material.opacity = Math.sin(clamp((t - .1) / .9) * Math.PI) * .9;
+    p.flare.scale.setScalar(p.W * (.4 + 1.2 * easeOut(t / 1)));
+    const k = easeOut((t - .15) / 1.2) * p.W * .7, pos = p.dust.geometry.attributes.position;
+    p.dd.forEach((d, i) => pos.setXYZ(i, d.x * .3 + d.dx * k * 2, d.y * .3 + d.dy * k * 2, d.z + k * .4));
+    pos.needsUpdate = true; p.dust.material.opacity = .8 * (1 - clamp((t - 1) / .5));
+    camera.position.z = p.D * (1 - .2 * easeInOut(t / 1.6));
   }
+  tilt.x += (tilt.tx - tilt.x) * .05; tilt.y += (tilt.ty - tilt.y) * .05;
+  camera.position.x = (tilt.x + Math.sin(now / 3100) * .3) * p.W * .03; camera.position.y = -(tilt.y + Math.cos(now / 3700) * .25) * p.H * .015;
+  if (startT == null) camera.position.z = p.D;
+  camera.lookAt(0, 0, 0);
   renderer.render(scene, camera);
 }
 

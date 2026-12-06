@@ -22,25 +22,32 @@
 <script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
 <style>
 *{box-sizing:border-box;margin:0}
-:root{color-scheme:only light;--fs:1.1}   /* ضریب اندازه‌ی همه‌ی فونت‌ها: 1 = پیش‌فرض، 1.1 = ۱۰٪ بزرگ‌تر */
+:root{color-scheme:only light;--fs:1.1;--k:1;--p:calc(1px*var(--k))}   /* ضریب اندازه‌ی همه‌ی فونت‌ها: 1 = پیش‌فرض، 1.1 = ۱۰٪ بزرگ‌تر */
 /* --tsc = text scale the phone applies (Android "font size" setting etc.); measured in JS and divided out so the card looks the same everywhere */
-html{font-size:calc(16px*var(--fs)/var(--tsc,1));-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
+html{font-size:calc(16px*var(--fs)*var(--k)/var(--tsc,1));-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:#d9d1c5;font-family:Vazirmatn,sans-serif;color:#4a0d16;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}
+img,canvas{-webkit-touch-callout:none}
+#page:focus{outline:none}
+body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 radial-gradient(120% 90% at 50% 30%,#6b1a25,#2a060b);font-family:Vazirmatn,sans-serif;color:#4a0d16;-webkit-tap-highlight-color:transparent}
 .nast{font-family:"Noto Nastaliq Urdu",serif}
 @keyframes bob{50%{transform:translateY(6px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- music ---------- */
-#music{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:9;width:40px;height:40px;border-radius:50%;border:1px solid #e4ddd1;background:#fffc;color:#b01632;font-size:16px;cursor:pointer}
+#music{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left),calc(50% - var(--W,100vw)/2 + 14px));z-index:9;width:44px;height:44px;border-radius:50%;border:1px solid #e4ddd1;background:#fffc;color:#b01632;font-size:18px;cursor:pointer;box-shadow:0 2px 10px #0003;transition:opacity .3s}
+#music:not(.on){opacity:.8}
+#music:not(.on)::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:2px;border-radius:1px;background:#b01632;translate:-50% -50%;rotate:-45deg}
 #music.on{animation:spin 5s linear infinite}
 #music[hidden]{display:none}
+#music:focus-visible{outline:2px solid #d8b46e;outline-offset:3px}
 
 /* ---------- envelope (three.js in envelope.js; .flat is the no-WebGL fallback) ---------- */
-#tap{position:fixed;inset:0;z-index:20;background:#4d131a;cursor:pointer;transition:opacity 1.1s ease;overflow:hidden}
+#tap{position:fixed;inset:0;z-index:20;background:#4d131a radial-gradient(90% 75% at 50% 45%,#7a1c2a,#3a0a12 62%,#1d0408);cursor:pointer;transition:opacity 1.1s ease;overflow:hidden}
 #tap.hide{opacity:0;pointer-events:none}
 #tap:focus-visible{outline:2px solid #d8b46e;outline-offset:-6px}
-.stage{position:absolute;inset:0;perspective:1800px;opacity:0;transition:opacity .9s ease}
+.boxed .stage{border-radius:calc(22*var(--p))}
+.stage{position:absolute;left:50%;top:50%;width:var(--W,100%);height:var(--H,100%);translate:-50% -50%;overflow:hidden;perspective:1800px;opacity:0;transition:opacity .9s ease}
 .ready .stage{opacity:1}
 .env3d,.lay{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 .flat .flap{will-change:transform,opacity;backface-visibility:hidden;transition:transform 1.9s cubic-bezier(.62,0,.22,1) .3s,opacity .55s ease 1.45s}
@@ -50,26 +57,28 @@ body{background:#d9d1c5;font-family:Vazirmatn,sans-serif;color:#4a0d16;-webkit-t
 .flat.opening .flap.right{transform:rotateY(90deg);opacity:0}
 .flat .seal{transform-origin:50% 50%;transition:transform .7s cubic-bezier(.3,0,.2,1),opacity .55s ease .15s}
 .flat.opening .seal{transform:scale(1.14);opacity:0}
-.tapHint{position:absolute;bottom:4.5%;left:0;right:0;text-align:center;color:#d8b46e;font-size:.9rem;font-weight:300;letter-spacing:0;opacity:0;transition:opacity 1s .6s;pointer-events:none}
+.tapHint{position:absolute;bottom:calc((100% - var(--H,100%))/2 + var(--H,100%)*.045);left:50%;width:var(--W,100%);translate:-50% 0;text-align:center;color:#d8b46e;font-size:.9rem;font-weight:300;letter-spacing:0;opacity:0;transition:opacity 1s .6s;pointer-events:none}
 .tapHint::before,.tapHint::after{content:"";display:inline-block;width:28px;height:1px;background:#d8b46e80;vertical-align:middle;margin:0 10px}
 .ready .tapHint{opacity:.9}
 .opening .tapHint{opacity:0;transition:opacity .3s}
 
 /* ---------- main page ---------- */
-.page{--u:calc(min(100vw,440px)/598);position:relative;max-width:440px;height:100vh;height:100svh;margin:0 auto;overflow:hidden;background:#ece2d3;
-  transform:translateY(50px) scale(.96);transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.page{--u:calc(var(--W,min(100vw,440px))/598);position:relative;flex:none;width:var(--W,100%);height:100vh;height:100svh;overflow:hidden;background:#ece2d3;
+  transform:translateY(calc(50*var(--p))) scale(.96);transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.boxed body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23e9b6a0' stroke-opacity='.11' stroke-width='1'%3E%3Cpath d='M42 5l37 37-37 37L5 42z'/%3E%3Cpath d='M42 20l22 22-22 22-22-22z'/%3E%3Ccircle cx='42' cy='42' r='3.5'/%3E%3Cpath d='M0 0l5 5M84 0l-5 5M0 84l5-5M84 84l-5-5'/%3E%3C/g%3E%3C/svg%3E") center/84px,radial-gradient(90% 75% at 50% 45%,#7a1c2a,#3a0a12 62%,#1d0408)}
+.boxed .page{height:var(--H);border-radius:calc(22*var(--p));box-shadow:0 0 0 1px #d8b46e66,0 0 0 calc(7*var(--p)) #00000026,0 0 calc(140*var(--p)) #c4122f55,0 calc(30*var(--p)) calc(80*var(--p)) #000a}
 .page.in{transform:none}
-.hero{position:relative;height:100%;min-height:560px;overflow:hidden}
+.hero{position:relative;height:100%;min-height:calc(560*var(--p));overflow:hidden}
 .paper{position:absolute;inset:0;background:#ece2d3 url(img/el/paper.webp) center/cover}
 .hero.fallback .paper{background-image:url(img/main-bg.webp)}   /* whole collage as one image if WebGL is unavailable */
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
 
 /* content steps, between the top and bottom decorations */
 .slides{position:absolute;left:0;right:0;top:calc(250*var(--u));bottom:calc(330*var(--u));z-index:2;touch-action:none}
-.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 30px;pointer-events:none}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 calc(30*var(--p));pointer-events:none}
 .slide.active{pointer-events:auto}
 .fit{display:flex;flex-direction:column;align-items:center;width:100%;transform-origin:50% 50%;scale:var(--fit,1)}
-.fit>*{opacity:0;transform:translateY(var(--from,28px));filter:blur(3px);transition:opacity .6s ease,transform .95s cubic-bezier(.2,.75,.2,1),filter .7s ease}
+.fit>*{opacity:0;transform:translateY(var(--from,calc(28*var(--p))));filter:blur(3px);transition:opacity .6s ease,transform .95s cubic-bezier(.2,.75,.2,1),filter .7s ease}
 .slide.active .fit>*{opacity:1;transform:none;filter:none}
 .slide.active .fit>*:nth-child(2){transition-delay:.1s}.slide.active .fit>*:nth-child(3){transition-delay:.2s}.slide.active .fit>*:nth-child(4){transition-delay:.3s}
 .slide.active .fit>*:nth-child(5){transition-delay:.4s}.slide.active .fit>*:nth-child(6){transition-delay:.5s}.slide.active .fit>*:nth-child(7){transition-delay:.6s}
@@ -77,49 +86,54 @@ body{background:#d9d1c5;font-family:Vazirmatn,sans-serif;color:#4a0d16;-webkit-t
 .slide.out-down .fit>*{opacity:0;transform:translateY(28px);filter:blur(3px);transition-duration:.45s,.6s,.45s;transition-delay:0s}
 .slide.no-t .fit>*{transition:none!important}
 
-.pre{font-size:.92rem;color:#8a5a5e;margin-bottom:-4px}
-.title{font-size:3.1rem;line-height:1.55;margin-bottom:14px;color:#c4122f;font-weight:400}
-.couple{display:flex;align-items:center;gap:16px;font-size:1.65rem;line-height:1.7;margin-bottom:16px;color:#3a0a10}
+.pre{font-size:.92rem;color:#8a5a5e;margin-bottom:calc(-4*var(--p))}
+.title{font-size:3.1rem;line-height:1.55;margin-bottom:calc(14*var(--p));color:#c4122f;font-weight:400}
+.couple{display:flex;align-items:center;gap:calc(16*var(--p));font-size:1.65rem;line-height:1.7;margin-bottom:calc(16*var(--p));color:#3a0a10}
 .couple i{font-style:normal;font-size:1rem;color:#a2343f}
-.msg{text-wrap:balance;font-size:.95rem;line-height:1.85;max-width:100%;color:#5a2a2e;margin-top:4px;font-weight:400}
-.orn{display:flex;align-items:center;gap:8px;margin:8px 0 4px}
-.orn i{width:34px;height:1px;background:#6e0f1c55}
-.orn b{width:6px;height:6px;rotate:45deg;background:#6e0f1c}
+.msg{text-wrap:balance;font-size:.95rem;line-height:1.85;max-width:100%;color:#5a2a2e;margin-top:calc(4*var(--p));font-weight:400}
+.orn{display:flex;align-items:center;gap:calc(8*var(--p));margin:calc(8*var(--p)) 0 calc(4*var(--p))}
+.orn i{width:calc(34*var(--p));height:1px;background:#6e0f1c55}
+.orn b{width:calc(6*var(--p));height:calc(6*var(--p));rotate:45deg;background:#6e0f1c}
 .poem{font-size:.96rem;line-height:1.85;color:#3a0a10;width:100%}
-.bt{display:flex;flex-direction:column;margin-bottom:6px}
+.bt{display:flex;flex-direction:column;margin-bottom:calc(6*var(--p))}
 .bt span:first-child{align-self:flex-start}
 .bt span:last-child{align-self:flex-end}
-.by{font-size:.88rem;color:#8a5a5e;margin-top:6px}
-.photo{position:relative;width:172px;height:218px;margin:10px auto 30px;border-radius:999px 999px 10px 10px;background:#e7dccb center/cover;border:3px solid #f7efe2;
-  box-shadow:0 0 0 1px #b08a45,0 0 0 8px #ece2d3,0 0 0 9px #6e0f1c66,0 18px 34px #4a0d1630;display:grid;place-items:center;color:#8a5a5e;font-size:.8rem}
-.photo::before{content:"";position:absolute;inset:-17px;border:1px solid #6e0f1c40;border-radius:999px 999px 16px 16px;pointer-events:none}
-.photo::after{content:"";position:absolute;left:50%;top:-22px;width:9px;height:9px;rotate:45deg;translate:-50% 0;background:#b08a45;border:2px solid #ece2d3;box-sizing:content-box;pointer-events:none}
+.by{font-size:.88rem;color:#8a5a5e;margin-top:calc(6*var(--p))}
+.photo{position:relative;width:calc(172*var(--p));height:calc(218*var(--p));margin:calc(10*var(--p)) auto calc(30*var(--p));border-radius:calc(999*var(--p)) calc(999*var(--p)) calc(10*var(--p)) calc(10*var(--p));background:#e7dccb center/cover;border:3px solid #f7efe2;
+  box-shadow:0 0 0 1px #b08a45,0 0 0 calc(8*var(--p)) #ece2d3,0 0 0 calc(9*var(--p)) #6e0f1c66,0 calc(18*var(--p)) calc(34*var(--p)) #4a0d1630;display:grid;place-items:center;color:#8a5a5e;font-size:.8rem}
+.photo::before{content:"";position:absolute;inset:calc(-17*var(--p));border:1px solid #6e0f1c40;border-radius:calc(999*var(--p)) calc(999*var(--p)) calc(16*var(--p)) calc(16*var(--p));pointer-events:none}
+.photo::after{content:"";position:absolute;left:50%;top:calc(-22*var(--p));width:calc(9*var(--p));height:calc(9*var(--p));rotate:45deg;translate:-50% 0;background:#b08a45;border:2px solid #ece2d3;box-sizing:content-box;pointer-events:none}
 .photo.has-img{color:transparent}
 .photo[hidden]{display:none}
-.when{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;width:100%;max-width:290px;margin-top:2px}
-.when .side{border-block:1px solid #6e0f1c66;padding:7px 0;font-size:.98rem}
+.when{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(10*var(--p));width:100%;max-width:calc(290*var(--p));margin-top:2px}
+.when .side{border-block:1px solid #6e0f1c66;padding:calc(7*var(--p)) 0;font-size:.98rem}
 .when .mid{color:#6e0f1c;line-height:1.15}
 .when .mid b{display:block;font-size:2rem;font-weight:600}
 .when .mid span{font-size:.82rem}
-.addr{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;font-size:1.04rem;line-height:1.8}
-.pin{width:18px;height:18px;flex:none}
-.btn{display:inline-block;margin-top:18px;padding:12px 32px;border-radius:30px;background:#6e0f1c;color:#f3e9dc;text-decoration:none;font-size:.98rem;box-shadow:0 8px 20px #6e0f1c33}
+.addr{display:flex;align-items:center;justify-content:center;gap:calc(6*var(--p));margin-top:calc(18*var(--p));font-size:1.04rem;line-height:1.8}
+.pin{width:calc(18*var(--p));height:calc(18*var(--p));flex:none}
+.btn{display:inline-block;margin-top:calc(18*var(--p));padding:calc(12*var(--p)) calc(32*var(--p));border-radius:calc(30*var(--p));background:#6e0f1c;color:#f3e9dc;text-decoration:none;font-size:.98rem;box-shadow:0 calc(8*var(--p)) calc(20*var(--p)) #6e0f1c33}
 .btn[hidden]{display:none}
 
 .nav{position:absolute;left:0;right:0;bottom:calc(292*var(--u));z-index:2;display:flex;justify-content:center;opacity:0;transition:opacity 1s 2.2s;pointer-events:none}
 .in .nav{opacity:1}
 .hint{animation:bob 2s ease-in-out infinite;transition:opacity .4s}
 .nav.last .hint{opacity:0}
-.dots{position:absolute;right:max(4px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;opacity:0;transition:opacity 1s 2.2s}
+.dots{position:absolute;right:max(calc(4*var(--p)),env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;opacity:0;transition:opacity 1s 2.2s}
 .in .dots{opacity:1}
-/* 24px-wide hit area around each visible dot */
-.dots button{all:unset;box-sizing:border-box;width:24px;height:24px;display:grid;place-items:center;cursor:pointer}
-.dots button::before{content:"";width:6px;height:6px;border-radius:50%;background:#6e0f1c33;transition:all .5s}
-.dots button.on::before{height:20px;border-radius:4px;background:#6e0f1c}
-.dots button:focus-visible{outline:2px solid #6e0f1c;outline-offset:-3px;border-radius:6px}
+/* calc(24*var(--p))-wide hit area around each visible dot */
+.dots button{all:unset;box-sizing:border-box;width:calc(24*var(--p));height:calc(24*var(--p));display:grid;place-items:center;cursor:pointer}
+.dots button::before{content:"";width:calc(6*var(--p));height:calc(6*var(--p));border-radius:50%;background:#6e0f1c33;transition:all .5s}
+.dots button.on::before{height:calc(20*var(--p));border-radius:calc(4*var(--p));background:#6e0f1c}
+.dots button:focus-visible{outline:2px solid #6e0f1c;outline-offset:-3px;border-radius:calc(6*var(--p))}
 #music:focus-visible,.btn:focus-visible{outline:2px solid #6e0f1c;outline-offset:3px}
 
+#rotate{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#2a060b radial-gradient(90% 75% at 50% 45%,#7a1c2a,#2a060b);color:#f3e3c8;font-size:1.05rem;line-height:2}
+#rotate svg{width:54px;height:54px;animation:tilt 2.4s ease-in-out infinite}
+@keyframes tilt{0%,35%{transform:rotate(-90deg)}65%,100%{transform:rotate(0)}}
+@media (orientation:landscape) and (max-height:480px){#rotate{display:flex}}
 @media (prefers-reduced-motion:reduce){
+  #rotate svg{animation:none}
   .fit>*{filter:none!important;transform:none!important}
   .page{transform:none;transition:none}
   #music.on,.hint{animation:none}
@@ -128,6 +142,8 @@ body{background:#d9d1c5;font-family:Vazirmatn,sans-serif;color:#4a0d16;-webkit-t
 </head>
 <body>
 
+<noscript><p style="position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#2a060b;color:#f3e3c8;padding:24px;text-align:center;font:1rem/2 sans-serif">برای دیدن کارت دعوت، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
+<div id="rotate" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="#d8b46e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg><p>برای دیدن کارت، گوشی را عمودی بگیرید</p></div>
 <div id="tap" role="button" tabindex="0" aria-label="باز کردن کارت دعوت">
   <div class="stage"></div>
   <p class="tapHint">برای باز کردن لمس کنید</p>
@@ -135,7 +151,7 @@ body{background:#d9d1c5;font-family:Vazirmatn,sans-serif;color:#4a0d16;-webkit-t
 <button id="music" type="button" aria-label="پخش یا توقف موزیک" aria-pressed="false">♪</button>
 <audio id="a" preload="metadata"></audio>
 
-<main class="page" id="page">
+<main class="page" id="page" tabindex="-1">
   <section class="hero" id="hero">
     <div class="paper"></div>
     <canvas id="scene" aria-hidden="true"></canvas>
@@ -153,14 +169,14 @@ body{background:#d9d1c5;font-family:Vazirmatn,sans-serif;color:#4a0d16;-webkit-t
         <p class="by">مولانا</p>
       </div></div>
       <div class="slide"><div class="fit">
-        <div class="photo" id="photo" role="img" aria-label="عکس ما" hidden>عکس شما</div>
+        <div class="photo" id="photo" role="img" aria-label="عکس محمد و یگانه" hidden>عکس شما</div>
         <div class="when">
           <div class="side" data-k="weekday"></div>
           <div class="mid"><b data-k="day"></b><span data-k="month"></span></div>
           <div class="side" data-k="time"></div>
         </div>
         <p class="addr"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#6e0f1c"/><circle cx="12" cy="9" r="2.6" fill="#efe6d8"/></svg><span data-k="address"></span></p>
-        <a class="btn" id="map" target="_blank" rel="noopener">مسیریابی روی نقشه</a>
+        <a class="btn" id="map" target="_blank" rel="noopener noreferrer">مسیریابی روی نقشه</a>
       </div></div>
     </div>
     <div class="dots" id="dots" role="tablist" aria-label="صفحه‌ها"></div>
@@ -186,7 +202,7 @@ const CONFIG = {
   photoZoom: 'cover',        // بزرگ‌نمایی عکس (cover = بدون برش اضافه)
   photoPos:  'center top',         // محل برش: راست/چپ و بالا/پایین            // مثلاً 'img/us.jpg'
   music:   'music.mp3',        // اگر فایل نباشد، دکمه‌ی موزیک پنهان می‌شود
-  musicStart: 37,              // ثانیه‌ی شروع (و برگشت در تکرار)
+  musicStart: 39,              // ثانیه‌ی شروع (و برگشت در تکرار)
 };
 </script>
 <script src="lux.js"></script>
@@ -219,7 +235,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !au
 function openCard() {
   if (!tap.classList.contains('ready') || tap.classList.contains('opening')) return;
   tap.classList.add('opening'); play();
-  setTimeout(() => page.classList.add('in'), 1150);
+  setTimeout(() => { page.classList.add('in'); page.focus({ preventScroll: true }); }, 1150);
   setTimeout(() => tap.classList.add('hide'), 1300);
   setTimeout(() => tap.remove(), 2600);
 }
@@ -229,7 +245,7 @@ tap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') {
 // fallback envelope (plain layers + CSS) when WebGL / three.js is not available
 window.envFallback = function () {
   if (tap.classList.contains('ready')) return;
-  const u = LUX.build(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 2));
+  const u = LUX.build((window.CARD || {W: innerWidth}).W, (window.CARD || {H: innerHeight}).H, Math.min(devicePixelRatio || 1, 2));
   tap.classList.add('flat');
   tap.querySelector('.stage').innerHTML =
     `<img class="lay" src="${u.body}" alt=""><img class="lay flap left" src="${u.left}" alt=""><img class="lay flap right" src="${u.right}" alt=""><img class="lay seal" src="${u.seal}" alt="">`;
@@ -237,6 +253,22 @@ window.envFallback = function () {
 };
 window.sceneFallback = () => { if (!hero.classList.contains('scene-ready')) hero.classList.add('fallback'); };
 setTimeout(() => { if (!window.__envStarted && !tap.classList.contains('ready')) envFallback(); sceneFallback(); }, 6000);
+
+// ---------- card size: the card always has the same shape (about 9:19.5) and everything inside scales with it ----------
+// tall phones: full screen; short phones / tablets / desktops: a card of the same shape, centred on a dark backdrop
+function layoutCard() {
+  const vw = innerWidth, vh = innerHeight, MAXW = 640, SHAPE = 2.17;
+  const w0 = Math.min(vw, MAXW);
+  const W = Math.max(280, vh / vw >= 2 ? w0 : Math.min(w0, vh / SHAPE));
+  const r = document.documentElement.style;
+  const boxed = W < vw - 1, H = boxed ? Math.min(vh, W * SHAPE) : vh;
+  window.CARD = { W, H };
+  r.setProperty('--W', W + 'px'); r.setProperty('--H', H + 'px');
+  r.setProperty('--k', (W / 375).toFixed(3));
+  document.documentElement.classList.toggle('boxed', boxed);
+}
+layoutCard();
+addEventListener('resize', layoutCard);
 
 // ---------- cancel the phone's own font-size setting ----------
 // a 100px box sized in em shows how much the system scales text (1 = none); divide it out of the root size
