@@ -26,7 +26,6 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html lux.js envelope.js scene.js music.mp3 img fonts js _site/
-          cp yalda.html _site/yalda.html
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
