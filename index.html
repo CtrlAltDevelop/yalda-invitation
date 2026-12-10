@@ -15,8 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%236e0f1c'/%3E%3Cpath d='M24 16l3-8 5 6 5-6 3 8z' fill='%234a0710'/%3E%3Ccircle cx='25' cy='30' r='5' fill='%23fff' opacity='.25'/%3E%3C/svg%3E">
 <!-- everything is local: fonts, three.js, images -->
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="preload" as="font" type="font/woff2" href="fonts/vazirmatn-arabic.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="fonts/noto-nastaliq-urdu-arabic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/iran-nastaliq.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/noto-naskh-arabic-arabic.woff2" crossorigin>
 <link rel="preload" as="image" href="img/el/paper.webp">
 <link rel="modulepreload" href="js/three.module.min.js">
@@ -30,8 +29,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 html{touch-action:manipulation}
 img,canvas{-webkit-touch-callout:none}
 #page:focus{outline:none}
-body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 radial-gradient(120% 90% at 50% 30%,#6b1a25,#2a060b);font-family:Vazirmatn,sans-serif;color:#4a0d16;-webkit-tap-highlight-color:transparent}
-.nast{font-family:"Noto Nastaliq Urdu",serif}
+body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 radial-gradient(120% 90% at 50% 30%,#6b1a25,#2a060b);font-family:"Noto Naskh Arabic",serif;color:#4a0d16;-webkit-tap-highlight-color:transparent}
+.nast{font-family:IranNastaliq,serif}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- music ---------- */
@@ -57,7 +56,7 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
 .flat.opening .flap.right{transform:rotateY(90deg);opacity:0}
 .flat .seal{transform-origin:50% 50%;transition:transform .7s cubic-bezier(.3,0,.2,1),opacity .55s ease .15s}
 .flat.opening .seal{transform:scale(1.14);opacity:0}
-.tapHint{position:absolute;bottom:calc((100% - var(--H,100%))/2 + var(--H,100%)*.045);left:50%;width:var(--W,100%);translate:-50% 0;text-align:center;color:#d8b46e;font-size:.9rem;font-weight:300;letter-spacing:0;opacity:0;transition:opacity 1s .6s;pointer-events:none}
+.tapHint{position:absolute;bottom:calc((100% - var(--H,100%))/2 + var(--H,100%)*.045);left:50%;width:var(--W,100%);translate:-50% 0;text-align:center;color:#d8b46e;font-size:1rem;font-weight:400;letter-spacing:0;opacity:0;transition:opacity 1s .6s;pointer-events:none}
 .tapHint::before,.tapHint::after{content:"";display:inline-block;width:28px;height:1px;background:#d8b46e80;vertical-align:middle;margin:0 10px}
 .ready .tapHint{opacity:.9}
 .opening .tapHint{opacity:0;transition:opacity .3s}
@@ -86,16 +85,16 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
 .slide.out-down .fit>*{opacity:0;transform:translateY(28px);filter:blur(3px);transition-duration:.45s,.6s,.45s;transition-delay:0s}
 .slide.no-t .fit>*{transition:none!important}
 
-.pre{font-size:.92rem;color:#8a5a5e;margin-bottom:calc(-4*var(--p))}
-.title{font-size:3.1rem;line-height:1.55;margin-bottom:calc(24*var(--p));color:#c4122f;font-weight:400}
-.couple{display:flex;align-items:center;gap:calc(14*var(--p));font-size:1.65rem;line-height:1.7;margin-bottom:calc(18*var(--p));color:#3a0a10}
-.couple i{font-style:normal;font-size:1.35rem;color:#a2343f}
-.date{font-size:.9rem;color:#8a5a5e;letter-spacing:.04em;margin-bottom:calc(18*var(--p));direction:ltr;unicode-bidi:isolate}
-.msg{font-family:"Noto Naskh Arabic",Vazirmatn,serif;font-size:1.1rem;line-height:1.95;width:100%;text-align:justify;text-align-last:right;text-justify:inter-word;color:#5a2a2e;margin-top:calc(2*var(--p));font-weight:400}
+.pre{font-size:1.2rem;line-height:1.5;color:#8a5a5e;margin-bottom:calc(10*var(--p))}
+.title{font-size:4rem;line-height:1.25;margin-bottom:calc(20*var(--p));color:#c4122f;font-weight:400}
+.couple{display:flex;align-items:center;gap:calc(14*var(--p));font-size:2.15rem;line-height:1.3;margin-bottom:calc(12*var(--p));color:#3a0a10}
+.couple i{font-style:normal;font-size:1.6rem;color:#a2343f}
+.date{font-size:1rem;color:#8a5a5e;letter-spacing:.04em;margin-bottom:calc(18*var(--p));direction:ltr;unicode-bidi:isolate}
+.msg{font-size:1.1rem;line-height:1.95;width:100%;text-align:justify;text-align-last:right;text-justify:inter-word;color:#5a2a2e;margin-top:calc(2*var(--p));font-weight:400}
 .orn{display:flex;align-items:center;gap:calc(8*var(--p));margin:calc(14*var(--p)) 0 calc(8*var(--p))}
 .orn i{width:calc(34*var(--p));height:1px;background:#6e0f1c55}
 .orn b{width:calc(6*var(--p));height:calc(6*var(--p));rotate:45deg;background:#6e0f1c}
-.poem{font-size:1.06rem;line-height:1.85;color:#3a0a10;width:100%}
+.poem{font-size:1.38rem;line-height:1.6;color:#3a0a10;width:100%}
 .poem .bt span{--w:114%;-webkit-mask-image:linear-gradient(to left,#000 calc(var(--w) - 14%),#0000002e var(--w));mask-image:linear-gradient(to left,#000 calc(var(--w) - 14%),#0000002e var(--w))}   /* نوشته‌شدن از راست به چپ */
 .bt{display:flex;flex-direction:column;align-items:center;margin-bottom:calc(6*var(--p))}
 .by{font-size:.88rem;color:#8a5a5e;margin-top:calc(6*var(--p))}
@@ -106,7 +105,6 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
 .photo.has-img{color:transparent}
 .photo[hidden]{display:none}
 .when{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(10*var(--p));width:100%;max-width:calc(290*var(--p));margin-top:2px}
-.slide.p2{font-family:"Noto Naskh Arabic",Vazirmatn,serif}   /* صفحه‌ی دوم: نسخ (کمی درشت‌تر، چون نسخ ریزتر از وزیرمتن است) */
 .when .side{border-block:1px solid #6e0f1c66;padding:calc(7*var(--p)) 0;font-size:1.1rem}
 .when .mid{color:#6e0f1c;line-height:1.15}
 .when .mid b{display:block;font-size:2.25rem;font-weight:600}
@@ -164,7 +162,7 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
           <div class="bt"><span>دزدیده چون جان می‌روی اندر میانِ جانِ من</span><span>سروِ خرامانِ منی ای رونقِ بستانِ من</span></div>
         </div>
       </div></div>
-      <div class="slide p2"><div class="fit">
+      <div class="slide"><div class="fit">
         <div class="photo" id="photo" role="img" aria-label="عکس محمد و یگانه" hidden>عکس شما</div>
         <div class="when">
           <div class="side" data-k="weekday"></div>
