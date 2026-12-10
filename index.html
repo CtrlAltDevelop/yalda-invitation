@@ -97,7 +97,6 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
 .poem{font-size:1.38rem;line-height:1.6;color:#3a0a10;width:100%}
 .poem .bt span{--w:114%;-webkit-mask-image:linear-gradient(to left,#000 calc(var(--w) - 14%),#0000002e var(--w));mask-image:linear-gradient(to left,#000 calc(var(--w) - 14%),#0000002e var(--w))}   /* نوشته‌شدن از راست به چپ */
 .bt{display:flex;flex-direction:column;align-items:center;margin-bottom:calc(6*var(--p))}
-.by{font-size:.88rem;color:#8a5a5e;margin-top:calc(6*var(--p))}
 .photo{position:relative;width:calc(262*var(--p));aspect-ratio:900/757;margin:calc(16*var(--p)) auto calc(24*var(--p));border-radius:calc(6*var(--p));background:#e7dccb center/cover;border:calc(4*var(--p)) solid #f7efe2;
   box-shadow:0 0 0 1px #b08a45,0 0 0 calc(7*var(--p)) #ece2d3,0 0 0 calc(8*var(--p)) #6e0f1c80,0 0 0 calc(10*var(--p)) #ece2d3,0 0 0 calc(11*var(--p)) #b08a45,0 calc(18*var(--p)) calc(34*var(--p)) #4a0d1640;display:grid;place-items:center;color:#8a5a5e;font-size:.8rem}
 .photo::before{content:"";position:absolute;inset:0;border:1px solid #b08a45;border-radius:calc(2*var(--p));box-shadow:inset 0 0 calc(18*var(--p)) #4a0d1640;pointer-events:none}
@@ -205,7 +204,7 @@ const CONFIG = {
   invite:  'در بلندترین شب سال، به شوق باهم‌بودن و مهرورزی، مشتاق دیدار شما عزیزانیم تا در کنار یکدیگر، شبی خاطره‌انگیز رقم بزنیم.',
   photo:   'img/us4.webp',
   photoZoom: 'cover',        // بزرگ‌نمایی عکس (cover = بدون برش اضافه)
-  photoPos:  'center',         // محل برش: راست/چپ و بالا/پایین            // مثلاً 'img/us.jpg'
+  photoPos:  'center',         // محل برش: راست/چپ و بالا/پایین
   music:   'music.mp3',        // اگر فایل نباشد، دکمه‌ی موزیک پنهان می‌شود
   poemDelay: 3,                     // تأخیر شروع نوشتن بعد از شروع آهنگ (ثانیه)
   poemDur: [7, 9],                  // مدت نوشته‌شدن هر مصرع (ثانیه)، به ترتیب؛ پشت‌سرهم و از شروع آهنگ
@@ -371,7 +370,6 @@ document.fonts && document.fonts.ready.then(fitSlides);
   addEventListener('touchend', e => { if (y0 == null) return; const dy = y0 - e.changedTouches[0].clientY; if (Math.abs(dy) > 40) show(cur + (dy > 0 ? 1 : -1)); y0 = null; }, { passive: true });
   addEventListener('keydown', e => { if (tap.isConnected || e.target.closest('button,a')) return; if (['ArrowDown', 'PageDown', ' '].includes(e.key)) show(cur + 1); if (['ArrowUp', 'PageUp'].includes(e.key)) show(cur - 1); });
   dots.addEventListener('click', e => { const k = [...dots.children].indexOf(e.target.closest('button')); if (k >= 0) show(k); });
-  window.goSlide = show;
   window.onMusicStop = () => { if (cur !== 0 || autoDone) return; clearTimeout(autoTimer); autoTimer = setTimeout(() => { autoDone = true; show(1); }, AFTER_STOP_MS); };
 })();
 </script>

@@ -201,10 +201,3 @@ const go = () => { if (!started) { started = true; t0 = performance.now(); } };
 if (page.classList.contains('in')) go();
 new MutationObserver(() => page.classList.contains('in') && go()).observe(page, { attributes: true, attributeFilter: ['class'] });
 
-// ?ref=1 : overlay the reference image to check placement
-if (new URLSearchParams(location.search).has('ref')) {
-  const r = document.createElement('img'); r.src = 'img/el/ref.webp';
-  const diff = new URLSearchParams(location.search).get('ref') === 'diff';
-  r.style.cssText = 'position:absolute;left:0;top:0;width:100%;z-index:50;pointer-events:none;' + (diff ? 'mix-blend-mode:difference' : 'opacity:.5');
-  host.appendChild(r);
-}
