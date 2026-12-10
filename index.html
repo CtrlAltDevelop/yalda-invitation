@@ -89,7 +89,7 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
 .title{font-size:4rem;line-height:1.25;margin-bottom:calc(20*var(--p));color:#c4122f;font-weight:400}
 .couple{display:flex;align-items:center;gap:calc(14*var(--p));font-size:2.15rem;line-height:1.3;margin-bottom:calc(12*var(--p));color:#3a0a10}
 .couple i{font-style:normal;font-size:1.6rem;color:#a2343f}
-.date{font-size:1rem;color:#8a5a5e;letter-spacing:.04em;margin-bottom:calc(18*var(--p));direction:ltr;unicode-bidi:isolate}
+.date{font-size:1rem;font-weight:700;color:#8a5a5e;letter-spacing:.04em;margin-bottom:calc(18*var(--p));direction:ltr;unicode-bidi:isolate}
 .msg{font-size:1.1rem;line-height:1.95;width:100%;text-align:justify;text-align-last:right;text-justify:inter-word;color:#5a2a2e;margin-top:calc(2*var(--p));font-weight:400}
 .orn{display:flex;align-items:center;gap:calc(8*var(--p));margin:calc(14*var(--p)) 0 calc(8*var(--p))}
 .orn i{width:calc(34*var(--p));height:1px;background:#6e0f1c55}
@@ -98,7 +98,7 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
 .poem .bt span{--w:114%;-webkit-mask-image:linear-gradient(to left,#000 calc(var(--w) - 14%),#0000002e var(--w));mask-image:linear-gradient(to left,#000 calc(var(--w) - 14%),#0000002e var(--w))}   /* نوشته‌شدن از راست به چپ */
 .bt{display:flex;flex-direction:column;align-items:center;margin-bottom:calc(6*var(--p))}
 .by{font-size:.88rem;color:#8a5a5e;margin-top:calc(6*var(--p))}
-.photo{position:relative;width:calc(228*var(--p));aspect-ratio:900/757;margin:calc(16*var(--p)) auto calc(24*var(--p));border-radius:calc(6*var(--p));background:#e7dccb center/cover;border:calc(4*var(--p)) solid #f7efe2;
+.photo{position:relative;width:calc(262*var(--p));aspect-ratio:900/757;margin:calc(16*var(--p)) auto calc(24*var(--p));border-radius:calc(6*var(--p));background:#e7dccb center/cover;border:calc(4*var(--p)) solid #f7efe2;
   box-shadow:0 0 0 1px #b08a45,0 0 0 calc(7*var(--p)) #ece2d3,0 0 0 calc(8*var(--p)) #6e0f1c80,0 0 0 calc(10*var(--p)) #ece2d3,0 0 0 calc(11*var(--p)) #b08a45,0 calc(18*var(--p)) calc(34*var(--p)) #4a0d1640;display:grid;place-items:center;color:#8a5a5e;font-size:.8rem}
 .photo::before{content:"";position:absolute;inset:0;border:1px solid #b08a45;border-radius:calc(2*var(--p));box-shadow:inset 0 0 calc(18*var(--p)) #4a0d1640;pointer-events:none}
 .photo::after{content:"";position:absolute;left:50%;top:calc(-19*var(--p));width:calc(9*var(--p));height:calc(9*var(--p));rotate:45deg;translate:-50% 0;background:#b08a45;border:2px solid #ece2d3;box-sizing:content-box;pointer-events:none}
@@ -150,7 +150,7 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
   <p class="tapHint">برای باز کردن لمس کنید</p>
 </div>
 <button id="music" type="button" aria-label="پخش یا توقف موزیک" aria-pressed="false">♪</button>
-<audio id="a" preload="metadata"></audio>
+<audio id="a" preload="none"></audio>
 
 <main class="page" id="page" tabindex="-1">
   <section class="hero" id="hero">
@@ -209,7 +209,7 @@ const CONFIG = {
   music:   'music.mp3',        // اگر فایل نباشد، دکمه‌ی موزیک پنهان می‌شود
   poemDelay: 3,                     // تأخیر شروع نوشتن بعد از شروع آهنگ (ثانیه)
   poemDur: [7, 9],                  // مدت نوشته‌شدن هر مصرع (ثانیه)، به ترتیب؛ پشت‌سرهم و از شروع آهنگ
-  musicStart: 39,              // ثانیه‌ی شروع (و برگشت در تکرار)
+  musicStart: 0,               // ثانیه‌ی شروع (و برگشت در تکرار). music.mp3 خودش از قبل بریده شده: ثانیه‌ی ۳۹ تا ۹۳ آهنگ اصلی
 };
 </script>
 <script src="lux.js"></script>
@@ -227,16 +227,21 @@ const page = document.getElementById('page'), tap = document.getElementById('tap
 const audio = document.getElementById('a'), music = document.getElementById('music');
 let musicOk = !!CONFIG.music;
 const START = CONFIG.musicStart || 0;
+// the song is only fetched once the envelope is ready (or on the first play), so it never competes with the envelope's own files
+const loadMusic = () => { if (musicOk && !audio.getAttribute('src')) { audio.preload = 'auto'; audio.src = CONFIG.music; } };
 if (musicOk) {
-  audio.src = CONFIG.music; audio.addEventListener('error', () => { musicOk = false; music.hidden = true; });
+  audio.addEventListener('error', () => { musicOk = false; music.hidden = true; });
   const seek = () => { try { if (audio.currentTime < START && audio.duration > START) audio.currentTime = START; } catch (e) {} };
   ['loadedmetadata', 'canplay', 'playing'].forEach(ev => audio.addEventListener(ev, seek));   // retry: a first seek can be ignored before the data is ready
-  // servers without Range support can't seek to an unbuffered spot (music starts at 0) -> play from a local blob instead
-  if (!CONFIG.music.startsWith('data:')) fetch(CONFIG.music).then(r => r.blob()).then(b => { const t = audio.currentTime, was = !audio.paused; audio.src = URL.createObjectURL(b); audio.currentTime = Math.max(t, 0); if (was) audio.play().catch(() => {}); }).catch(() => {});
-  audio.addEventListener('ended', () => { audio.currentTime = START; audio.play().catch(() => {}); });   // loop from START, not from 0
+  audio.addEventListener('ended', () => { audio.currentTime = START; audio.play().catch(() => {}); });   // loop from START
+  // soft edges for the loop: fade out over the last 1.5 s, fade back in over the first 0.6 s (ignored where volume is fixed, e.g. iOS)
+  setInterval(() => { if (audio.paused || !audio.duration) return; const t = audio.currentTime - START, left = audio.duration - audio.currentTime;
+    try { audio.volume = Math.max(0, Math.min(1, left / 1.5, t / 0.6)); } catch (e) {} }, 50);
+  new MutationObserver((m, o) => { if (tap.classList.contains('ready')) { o.disconnect(); loadMusic(); } }).observe(tap, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(loadMusic, 8000);   // fallback if the envelope never reports ready
 }
 else music.hidden = true;
-const play = () => musicOk && (audio.currentTime < START && audio.readyState >= 1 && (audio.currentTime = START), audio.play()).then(() => { music.classList.add('on'); music.setAttribute('aria-pressed', 'true'); }).catch(() => {});
+const play = () => musicOk && (loadMusic(), audio.currentTime < START && audio.readyState >= 1 && (audio.currentTime = START), audio.play()).then(() => { music.classList.add('on'); music.setAttribute('aria-pressed', 'true'); }).catch(() => {});
 music.onclick = () => { if (audio.paused) play(); else { audio.pause(); music.classList.remove('on'); music.setAttribute('aria-pressed', 'false');
   window.poemForce = true; window.onMusicStop && window.onMusicStop(); } };   // user stopped the song: show the whole poem now, then step 2 shortly
 // ---------- poem: written line by line, driven by the song's clock ----------
@@ -248,7 +253,8 @@ music.onclick = () => { if (audio.paused) play(); else { audio.pause(); music.cl
   const FILL_MS = 700, last = lines.map(() => 0);
   let forceAt = 0, from = null;
   // seconds since the song's start point; with no music playing, its own clock
-  const clock = () => (musicOk && (!audio.paused || audio.currentTime >= START)) ? audio.currentTime - START : (performance.now() - t0) / 1000;
+  let heard = false; audio.addEventListener('playing', () => heard = true);   // music clock only once the song has really started (autoplay may be blocked)
+  const clock = () => (musicOk && heard) ? audio.currentTime - START : (performance.now() - t0) / 1000;
   (function tick() {
     const t = clock();
     let at = CONFIG.poemDelay || 0;
