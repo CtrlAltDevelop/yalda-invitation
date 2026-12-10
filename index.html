@@ -15,14 +15,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%236e0f1c'/%3E%3Cpath d='M24 16l3-8 5 6 5-6 3 8z' fill='%234a0710'/%3E%3Ccircle cx='25' cy='30' r='5' fill='%23fff' opacity='.25'/%3E%3C/svg%3E">
 <!-- everything is local: fonts, three.js, images -->
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="preload" as="font" type="font/woff2" href="fonts/iran-nastaliq.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/noto-nastaliq-urdu-arabic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/noto-naskh-arabic-arabic.woff2" crossorigin>
 <link rel="preload" as="image" href="img/el/paper.webp">
 <link rel="modulepreload" href="js/three.module.min.js">
 <script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
 <style>
 *{box-sizing:border-box;margin:0}
-:root{color-scheme:only light;--fs:1.1;--k:1;--p:calc(1px*var(--k))}   /* ضریب اندازه‌ی همه‌ی فونت‌ها: 1 = پیش‌فرض، 1.1 = ۱۰٪ بزرگ‌تر */
+:root{color-scheme:only light;--fs:1.16;--k:1;--p:calc(1px*var(--k))}   /* ضریب اندازه‌ی همه‌ی فونت‌ها: 1 = پیش‌فرض، 1.1 = ۱۰٪ بزرگ‌تر */
 /* --tsc = text scale the phone applies (Android "font size" setting etc.); measured in JS and divided out so the card looks the same everywhere */
 html{font-size:calc(16px*var(--fs)*var(--k)/var(--tsc,1));-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -30,7 +30,7 @@ html{touch-action:manipulation}
 img,canvas{-webkit-touch-callout:none}
 #page:focus{outline:none}
 body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 radial-gradient(120% 90% at 50% 30%,#6b1a25,#2a060b);font-family:"Noto Naskh Arabic",serif;color:#4a0d16;-webkit-tap-highlight-color:transparent}
-.nast{font-family:IranNastaliq,serif}
+.nast{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- music ---------- */
@@ -73,8 +73,8 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
 
 /* content steps, between the top and bottom decorations */
-.slides{position:absolute;left:0;right:0;top:calc(250*var(--u));bottom:calc(330*var(--u));z-index:2;touch-action:none}
-.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 calc(30*var(--p));pointer-events:none}
+.slides{position:absolute;left:0;right:0;top:calc(240*var(--u));bottom:calc(300*var(--u));z-index:2;touch-action:none}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 calc(14*var(--p));pointer-events:none}
 .slide.active{pointer-events:auto}
 .fit{display:flex;flex-direction:column;align-items:center;width:100%;transform-origin:50% 50%;scale:var(--fit,1)}
 .fit>*{opacity:0;transform:translateY(var(--from,calc(28*var(--p))));filter:blur(3px);transition:opacity .6s ease,transform .95s cubic-bezier(.2,.75,.2,1),filter .7s ease}
@@ -85,38 +85,38 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
 .slide.out-down .fit>*{opacity:0;transform:translateY(28px);filter:blur(3px);transition-duration:.45s,.6s,.45s;transition-delay:0s}
 .slide.no-t .fit>*{transition:none!important}
 
-.pre{font-size:1.2rem;line-height:1.5;color:#8a5a5e;margin-bottom:calc(10*var(--p))}
-.title{font-size:4rem;line-height:1.25;margin-bottom:calc(20*var(--p));color:#c4122f;font-weight:400}
-.couple{display:flex;align-items:center;gap:calc(14*var(--p));font-size:2.15rem;line-height:1.3;margin-bottom:calc(12*var(--p));color:#3a0a10}
-.couple i{font-style:normal;font-size:1.6rem;color:#a2343f}
+.pre{font-size:.92rem;color:#8a5a5e;margin-bottom:calc(-4*var(--p))}
+.title{font-size:3.1rem;line-height:1.55;margin-bottom:calc(24*var(--p));color:#c4122f;font-weight:400}
+.couple{display:flex;align-items:center;gap:calc(14*var(--p));font-size:1.65rem;line-height:1.7;margin-bottom:calc(18*var(--p));color:#3a0a10}
+.couple i{font-style:normal;font-size:1.35rem;color:#a2343f}
 .date{font-size:1rem;font-weight:700;color:#8a5a5e;letter-spacing:.04em;margin-bottom:calc(18*var(--p));direction:ltr;unicode-bidi:isolate}
 .msg{font-size:1.1rem;line-height:1.95;width:100%;text-align:justify;text-align-last:right;text-justify:inter-word;color:#5a2a2e;margin-top:calc(2*var(--p));font-weight:400}
 .orn{display:flex;align-items:center;gap:calc(8*var(--p));margin:calc(14*var(--p)) 0 calc(8*var(--p))}
 .orn i{width:calc(34*var(--p));height:1px;background:#6e0f1c55}
 .orn b{width:calc(6*var(--p));height:calc(6*var(--p));rotate:45deg;background:#6e0f1c}
-.poem{font-size:1.38rem;line-height:1.6;color:#3a0a10;width:100%}
+.poem{font-size:1.06rem;line-height:1.85;color:#3a0a10;width:100%}
 .poem .bt span{--w:114%;-webkit-mask-image:linear-gradient(to left,#000 calc(var(--w) - 14%),#0000002e var(--w));mask-image:linear-gradient(to left,#000 calc(var(--w) - 14%),#0000002e var(--w))}   /* نوشته‌شدن از راست به چپ */
 .bt{display:flex;flex-direction:column;align-items:center;margin-bottom:calc(6*var(--p))}
-.photo{position:relative;width:calc(262*var(--p));aspect-ratio:900/757;margin:calc(16*var(--p)) auto calc(24*var(--p));border-radius:calc(6*var(--p));background:#e7dccb center/cover;border:calc(4*var(--p)) solid #f7efe2;
+.photo{position:relative;width:calc(262*var(--p));aspect-ratio:900/757;margin:calc(12*var(--p)) auto calc(16*var(--p));border-radius:calc(6*var(--p));background:#e7dccb center/cover;border:calc(4*var(--p)) solid #f7efe2;
   box-shadow:0 0 0 1px #b08a45,0 0 0 calc(7*var(--p)) #ece2d3,0 0 0 calc(8*var(--p)) #6e0f1c80,0 0 0 calc(10*var(--p)) #ece2d3,0 0 0 calc(11*var(--p)) #b08a45,0 calc(18*var(--p)) calc(34*var(--p)) #4a0d1640;display:grid;place-items:center;color:#8a5a5e;font-size:.8rem}
 .photo::before{content:"";position:absolute;inset:0;border:1px solid #b08a45;border-radius:calc(2*var(--p));box-shadow:inset 0 0 calc(18*var(--p)) #4a0d1640;pointer-events:none}
 .photo::after{content:"";position:absolute;left:50%;top:calc(-19*var(--p));width:calc(9*var(--p));height:calc(9*var(--p));rotate:45deg;translate:-50% 0;background:#b08a45;border:2px solid #ece2d3;box-sizing:content-box;pointer-events:none}
 .photo.has-img{color:transparent}
 .photo[hidden]{display:none}
-.when{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(10*var(--p));width:100%;max-width:calc(290*var(--p));margin-top:2px}
-.when .side{border-block:1px solid #6e0f1c66;padding:calc(7*var(--p)) 0;font-size:1.1rem;font-weight:700}
+.when{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(10*var(--p));width:100%;max-width:calc(330*var(--p));margin-top:2px}
+.when .side{border-block:1px solid #6e0f1c66;padding:calc(7*var(--p)) 0;font-size:1.2rem;font-weight:700;white-space:nowrap}
 .when .mid{color:#6e0f1c;line-height:1.15}
-.when .mid b{display:block;font-size:2.25rem;font-weight:600}
-.when .mid span{font-size:.95rem}
-.addr{display:flex;align-items:center;justify-content:center;gap:calc(6*var(--p));margin-top:calc(16*var(--p));font-size:1.12rem;font-weight:700;line-height:1.8;text-wrap:balance}
+.when .mid b{display:block;font-size:2.45rem;font-weight:600}
+.when .mid span{font-size:1.05rem}
+.addr{display:flex;align-items:center;justify-content:center;gap:calc(6*var(--p));margin-top:calc(10*var(--p));font-size:1.14rem;font-weight:700;line-height:1.6;white-space:nowrap}
 .pin{width:calc(18*var(--p));height:calc(18*var(--p));flex:none}
 .maps{display:flex;justify-content:center;gap:calc(12*var(--p));margin-top:calc(12*var(--p))}
-.maps a{display:grid;place-items:center;width:calc(36*var(--p));height:calc(36*var(--p));border-radius:50%;border:1px solid #6e0f1c26;transition:border-color .3s}
+.maps a{display:grid;place-items:center;width:calc(46*var(--p));height:calc(46*var(--p));border-radius:50%;border:1px solid #6e0f1c26;transition:border-color .3s}
 /* کم‌رنگ و هم‌رنگ کارت؛ با لمس یا هاور رنگ اصلی لوگو برمی‌گردد */
-.maps img{width:calc(20*var(--p));height:calc(20*var(--p));display:block;pointer-events:none;filter:saturate(.55) sepia(.15);opacity:.9;transition:filter .3s,opacity .3s}
+.maps img{width:calc(28*var(--p));height:calc(28*var(--p));display:block;pointer-events:none;filter:saturate(.55) sepia(.15);opacity:.9;transition:filter .3s,opacity .3s}
 .maps a:hover img,.maps a:active img,.maps a:focus-visible img{filter:none;opacity:1}
 .maps a[hidden]{display:none}
-.rsvp{margin-top:calc(14*var(--p));font-size:.95rem;line-height:1.85;color:#5a2a2e;white-space:pre-line;text-wrap:balance}
+.rsvp{margin-top:calc(10*var(--p));font-size:1.05rem;line-height:1.7;color:#5a2a2e;white-space:pre-line;text-wrap:balance}
 .rsvp::before{content:"";display:block;width:calc(34*var(--p));height:1px;margin:0 auto calc(8*var(--p));background:#6e0f1c55}
 
 .dots{position:absolute;right:max(calc(1*var(--p)),env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;opacity:0;transition:opacity 1s 2.2s}
@@ -364,10 +364,39 @@ document.fonts && document.fonts.ready.then(fitSlides);
   else new MutationObserver((m, o) => { if (page.classList.contains('in')) { o.disconnect(); start(); } }).observe(page, { attributes: true, attributeFilter: ['class'] });
   let acc = 0, wt;
   addEventListener('wheel', e => { e.preventDefault(); acc += e.deltaY; clearTimeout(wt); wt = setTimeout(() => acc = 0, 200); if (Math.abs(acc) > 40) { show(cur + (acc > 0 ? 1 : -1)); acc = 0; } }, { passive: false });
-  let y0 = null;
-  addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
-  addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  addEventListener('touchend', e => { if (y0 == null) return; const dy = y0 - e.changedTouches[0].clientY; if (Math.abs(dy) > 40) show(cur + (dy > 0 ? 1 : -1)); y0 = null; }, { passive: true });
+  // one finger: swipe between steps. two fingers: pinch to zoom the card (up to ZOOM_MAX), springs back on release
+  const ZOOM_MAX = 2.2;
+  let y0 = null, pinch = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const mid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  addEventListener('touchstart', e => {
+    if (e.touches.length >= 2 && tap.isConnected === false) {
+      const r = hero.getBoundingClientRect(), [mx, my] = mid(e.touches);
+      pinch = { d: dist(e.touches), mx, my };
+      y0 = null;
+      hero.style.transition = 'none';
+      hero.style.transformOrigin = `${mx - r.left}px ${my - r.top}px`;
+    } else if (e.touches.length === 1 && !pinch) y0 = e.touches[0].clientY;
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (e.cancelable) e.preventDefault();
+    if (pinch && e.touches.length >= 2) {
+      const k = Math.min(ZOOM_MAX, Math.max(1, dist(e.touches) / pinch.d)), [mx, my] = mid(e.touches);
+      hero.style.transform = `translate(${mx - pinch.mx}px, ${my - pinch.my}px) scale(${k})`;
+    }
+  }, { passive: false });
+  addEventListener('touchend', e => {
+    if (pinch) {
+      if (e.touches.length === 0) {   // all fingers up: glide back to normal
+        hero.style.transition = 'transform .45s cubic-bezier(.2,.8,.2,1)';
+        hero.style.transform = '';
+        pinch = null;
+      }
+      return;
+    }
+    if (y0 == null) return; const dy = y0 - e.changedTouches[0].clientY; if (Math.abs(dy) > 40) show(cur + (dy > 0 ? 1 : -1)); y0 = null;
+  }, { passive: true });
+  addEventListener('touchcancel', () => { if (pinch) { hero.style.transition = 'transform .45s ease'; hero.style.transform = ''; pinch = null; } y0 = null; }, { passive: true });
   addEventListener('keydown', e => { if (tap.isConnected || e.target.closest('button,a')) return; if (['ArrowDown', 'PageDown', ' '].includes(e.key)) show(cur + 1); if (['ArrowUp', 'PageUp'].includes(e.key)) show(cur - 1); });
   dots.addEventListener('click', e => { const k = [...dots.children].indexOf(e.target.closest('button')); if (k >= 0) show(k); });
   window.onMusicStop = () => { if (cur !== 0 || autoDone) return; clearTimeout(autoTimer); autoTimer = setTimeout(() => { autoDone = true; show(1); }, AFTER_STOP_MS); };
