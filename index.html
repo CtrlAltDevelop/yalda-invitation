@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* colour lock (lock.js): browsers that recolour the DOM with their own dark mode get the card painted on canvas; ?lock=1 / ?lock=0 forces it on / off */
+(function(){var m=/[?&]lock=(\d)/.exec(location.search),on=m?m[1]==='1':/SamsungBrowser|MiuiBrowser|HeyTapBrowser|HuaweiBrowser|VivoBrowser|UCBrowser/i.test(navigator.userAgent);if(on)document.documentElement.classList.add('lk')})()</script>
 <title>دعوت به شب یلدا</title>
 <meta name="description" content="شما را به جشن بلندترین شب سال دعوت می‌کنیم">
 <meta name="color-scheme" content="light dark">
@@ -137,6 +139,17 @@ body{display:flex;align-items:center;justify-content:center;background:#d9d1c5 r
 .dots button.on::before{height:calc(16*var(--p));border-radius:calc(4*var(--p));background:#6e0f1c99}
 .dots button:focus-visible{outline:2px solid #6e0f1c;outline-offset:-3px;border-radius:calc(6*var(--p))}
 #music:focus-visible,.maps a:focus-visible{outline:2px solid #6e0f1c;outline-offset:3px}
+
+/* colour lock: lock.js paints these on canvas, so the DOM versions are made invisible (layout, links and clicks stay) */
+.lk .paper,.lk .page{background:none!important}
+.lk .slides,.lk #music{-webkit-text-fill-color:transparent;text-shadow:none}
+.lk .orn i,.lk .orn b,.lk .dots button::before,.lk .rsvp::before{background:none!important}
+.lk .when .side,.lk .maps a{border-color:transparent!important}
+.lk .maps img,.lk .pin,.lk .photo .shot{visibility:hidden}
+.lk .photo{background:none!important;border-color:transparent!important;box-shadow:none!important}
+.lk .photo::before,.lk .photo::after{display:none!important}
+.lk #music{background:none!important;border-color:transparent!important;box-shadow:none!important}
+.lk #music:not(.on)::after{display:none}
 
 #rotate{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#2a060b radial-gradient(90% 75% at 50% 45%,#7a1c2a,#2a060b);color:#f3e3c8;font-size:1.05rem;line-height:2}
 #rotate svg{width:54px;height:54px;animation:tilt 2.4s ease-in-out infinite}
@@ -447,6 +460,7 @@ document.fonts && document.fonts.ready.then(fitSlides);
   window.onMusicStop = () => { if (cur !== 0 || autoDone) return; clearTimeout(autoTimer); autoTimer = setTimeout(() => { autoDone = true; show(1); }, AFTER_STOP_MS); };
 })();
 </script>
+<script src="lock.js"></script>
 <script type="module" src="envelope.js"></script>
 <script type="module" src="scene.js"></script>
 </body>
