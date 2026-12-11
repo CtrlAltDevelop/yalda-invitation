@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>دعوت به شب یلدا</title>
 <meta name="description" content="شما را به جشن بلندترین شب سال دعوت می‌کنیم">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <meta name="theme-color" content="#4d131a">
 <!-- link preview in messengers (og:image must be an absolute URL once the card is hosted) -->
 <meta property="og:title" content="دعوت به شب یلدا">
@@ -22,10 +23,11 @@
 <script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
 <style>
 *{box-sizing:border-box;margin:0}
-:root{color-scheme:only light;--fs:1.16;--k:1;--p:calc(1px*var(--k))}   /* ضریب اندازه‌ی همه‌ی فونت‌ها: 1 = پیش‌فرض، 1.1 = ۱۰٪ بزرگ‌تر */
+:root{color-scheme:light;--fs:1.16;--k:1;--p:calc(1px*var(--k))}   /* ضریب اندازه‌ی همه‌ی فونت‌ها: 1 = پیش‌فرض، 1.1 = ۱۰٪ بزرگ‌تر */
 /* --tsc = text scale the phone applies (Android "font size" setting etc.); measured in JS and divided out so the card looks the same everywhere */
 html{font-size:calc(16px*var(--fs)*var(--k)/var(--tsc,1));-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html,body,#tap,.stage,.page{forced-color-adjust:none}
 html{touch-action:manipulation}
 img,canvas{-webkit-touch-callout:none}
 #page:focus{outline:none}
