@@ -78,8 +78,17 @@ async function build() {
   camera.fov = 2 * Math.atan(H / 2 / D) * 180 / Math.PI;
   camera.aspect = W / H; camera.position.set(0, 0, D); camera.near = 10; camera.far = D * 4; camera.updateProjectionMatrix();
 
-  const u = LUX.build(W, H, DPR);
-  const [tb, tl, tr, ts] = await Promise.all([u.body, u.left, u.right, u.seal].map(loadTex));
+  // In browsers that recolour SVG images (see lock.js) the layers come from pre-rendered pictures instead of the SVG;
+  // img/env/ holds them for three card shapes (height/width 2.0, 2.17, 2.34) and the closest one is used.
+  let layers;
+  if (document.documentElement.classList.contains('lk')) {
+    const shape = [['200', 2.0], ['217', 2.17], ['234', 2.34]].reduce((p, q) => Math.abs(q[1] - H / W) < Math.abs(p[1] - H / W) ? q : p)[0];
+    layers = ['body', 'left', 'right', 'seal'].map(n => `img/env/${shape}-${n}.webp`);
+  } else {
+    const u = LUX.build(W, H, DPR);
+    layers = [u.body, u.left, u.right, u.seal];
+  }
+  const [tb, tl, tr, ts] = await Promise.all(layers.map(loadTex));
   if (tap.classList.contains('flat')) return;
   if (parts) {
     parts.root.removeFromParent();
