@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>color lock test</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box;margin:0}
+body{background:#d9d1c5;font:15px/1.5 system-ui,sans-serif;color:#4a0d16;padding:10px}
+h1{font-size:16px;margin-bottom:6px}
+.row{margin:8px 0;border:1px solid #0003}
+.row small{display:block;padding:2px 6px;background:#fff;color:#000;font-size:12px}
+.box{height:70px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+.dom{background:#ece2d3;color:#c4122f}
+.bgimg{background:#ece2d3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%23ece2d3'/%3E%3C/svg%3E");color:#c4122f}
+img,canvas{display:block;width:100%;height:70px}
+#info{font:12px/1.4 monospace;background:#fff;color:#000;padding:6px;margin-top:8px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Expected in every row: cream background (#ece2d3) with red text (#c4122f)</h1>
+
+<div class="row"><small>1 - normal DOM (background + text colour)</small><div class="box dom">Yalda 1405</div></div>
+<div class="row"><small>2 - DOM text on CSS background-image</small><div class="box bgimg">Yalda 1405</div></div>
+<div class="row"><small>3 - &lt;img&gt; (SVG data URI)</small>
+<img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 70'%3E%3Crect width='300' height='70' fill='%23ece2d3'/%3E%3Ctext x='150' y='45' font-size='22' font-weight='700' text-anchor='middle' fill='%23c4122f' font-family='sans-serif'%3EYalda 1405%3C/text%3E%3C/svg%3E"></div>
+<div class="row"><small>4 - 2D canvas</small><canvas id="c2d" width="300" height="70"></canvas></div>
+<div class="row"><small>5 - WebGL canvas (left half cream, right half red)</small><canvas id="gl" width="300" height="70"></canvas></div>
+
+<div id="info"></div>
+<script>
+(function(){
+  var c=document.getElementById('c2d').getContext('2d');
+  c.fillStyle='#ece2d3';c.fillRect(0,0,300,70);
+  c.fillStyle='#c4122f';c.font='700 22px sans-serif';c.textAlign='center';c.fillText('Yalda 1405',150,45);
+
+  var gl=document.getElementById('gl').getContext('webgl');
+  if(gl){
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0,0,150,70);gl.clearColor(0xec/255,0xe2/255,0xd3/255,1);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.scissor(150,0,150,70);gl.clearColor(0xc4/255,0x12/255,0x2f/255,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+  var mq=function(q){return matchMedia(q).matches};
+  document.getElementById('info').textContent=
+    'UA: '+navigator.userAgent+'\n'+
+    'prefers-color-scheme dark: '+mq('(prefers-color-scheme: dark)')+'\n'+
+    'forced-colors: '+mq('(forced-colors: active)')+'\n'+
+    'dpr: '+devicePixelRatio+'  inner: '+innerWidth+'x'+innerHeight+'\n'+
+    'webgl: '+(gl?'yes':'no');
+})();
+</script>
+</body>
+</html>
