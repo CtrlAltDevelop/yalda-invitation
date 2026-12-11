@@ -1,6 +1,6 @@
 // Envelope intro in three.js: embossed body, two hinged flaps that open in real perspective
 // (lit, so their shading changes as they turn), and a gold wax seal that lifts and fades.
-// Textures are the SVG layers drawn by LUX.build (classic script in the page).
+// Textures are pre-rendered pictures of the layers LUX.build draws (img/env/); LUX itself is only used by the flat no-WebGL fallback.
 import * as THREE from 'three';
 window.__envStarted = true;
 
@@ -24,9 +24,17 @@ scene.add(new THREE.AmbientLight(0xffffff, .62 * Math.PI));
 const sun = new THREE.DirectionalLight(0xfff1e6, .44 * Math.PI);
 sun.position.set(-.35, .45, .82); scene.add(sun);
 
+// Some browsers (Samsung Internet) recolour an <img> that is uploaded to WebGL directly; the same image drawn onto a
+// 2D canvas first keeps its real colours. Every texture goes through this.
+const rasterize = img => {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, img.naturalWidth || img.width); c.height = Math.max(1, img.naturalHeight || img.height);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+};
 const loadTex = url => new Promise(res => {
   const img = new Image();
-  img.onload = () => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; res(t); };
+  img.onload = () => { const t = new THREE.CanvasTexture(rasterize(img)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; res(t); };
   img.onerror = () => window.envFallback && window.envFallback();   // never resolves: the flat fallback takes over
   img.src = url;
 });
@@ -70,8 +78,12 @@ async function build() {
   camera.fov = 2 * Math.atan(H / 2 / D) * 180 / Math.PI;
   camera.aspect = W / H; camera.position.set(0, 0, D); camera.near = 10; camera.far = D * 4; camera.updateProjectionMatrix();
 
-  const u = LUX.build(W, H, DPR);
-  const [tb, tl, tr, ts] = await Promise.all([u.body, u.left, u.right, u.seal].map(loadTex));
+  // The four layers are pre-rendered pictures (img/env/, made once from LUX.build) instead of SVG drawn by the browser:
+  // iPhone Safari skips the big embossing filters (no flowers) and Samsung Internet recolours SVG images.
+  // They exist for three card shapes (height/width 2.0, 2.17, 2.34); the closest one to this screen is used.
+  const shape = [['200', 2.0], ['217', 2.17], ['234', 2.34]].reduce((p, q) => Math.abs(q[1] - H / W) < Math.abs(p[1] - H / W) ? q : p)[0];
+  const layers = ['body', 'left', 'right', 'seal'].map(n => `img/env/${shape}-${n}.webp`);
+  const [tb, tl, tr, ts] = await Promise.all(layers.map(loadTex));
   if (tap.classList.contains('flat')) return;
   if (parts) {
     parts.root.removeFromParent();
