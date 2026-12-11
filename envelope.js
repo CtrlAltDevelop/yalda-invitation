@@ -24,9 +24,17 @@ scene.add(new THREE.AmbientLight(0xffffff, .62 * Math.PI));
 const sun = new THREE.DirectionalLight(0xfff1e6, .44 * Math.PI);
 sun.position.set(-.35, .45, .82); scene.add(sun);
 
+// Some browsers (Samsung Internet) recolour an <img> that is uploaded to WebGL directly; the same image drawn onto a
+// 2D canvas first keeps its real colours. Every texture goes through this.
+const rasterize = img => {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, img.naturalWidth || img.width); c.height = Math.max(1, img.naturalHeight || img.height);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+};
 const loadTex = url => new Promise(res => {
   const img = new Image();
-  img.onload = () => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; res(t); };
+  img.onload = () => { const t = new THREE.CanvasTexture(rasterize(img)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; res(t); };
   img.onerror = () => window.envFallback && window.envFallback();   // never resolves: the flat fallback takes over
   img.src = url;
 });

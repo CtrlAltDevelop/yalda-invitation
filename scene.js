@@ -37,8 +37,20 @@ const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -100, 100);
 
 const ease = t => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3);
-const loader = new THREE.TextureLoader();
-const loadTex = src => new Promise(res => loader.load(src, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; res(t); }, undefined, () => window.sceneFallback && window.sceneFallback()));
+// Some browsers (Samsung Internet) recolour an <img> that is uploaded to WebGL directly; the same image drawn onto a
+// 2D canvas first keeps its real colours. Every texture goes through this.
+const rasterize = img => {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, img.naturalWidth || img.width); c.height = Math.max(1, img.naturalHeight || img.height);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+};
+const loadTex = src => new Promise(res => {
+  const img = new Image();
+  img.onload = () => { const t = new THREE.CanvasTexture(rasterize(img)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; res(t); };
+  img.onerror = () => window.sceneFallback && window.sceneFallback();
+  img.src = src;
+});
 
 // soft drop shadow baked from the image alpha
 function shadowTex(img) {
