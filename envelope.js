@@ -1,6 +1,6 @@
 // Envelope intro in three.js: embossed body, two hinged flaps that open in real perspective
 // (lit, so their shading changes as they turn), and a gold wax seal that lifts and fades.
-// Textures are the SVG layers drawn by LUX.build (classic script in the page).
+// Textures are pre-rendered pictures of the layers LUX.build draws (img/env/); LUX itself is only used by the flat no-WebGL fallback.
 import * as THREE from 'three';
 window.__envStarted = true;
 
@@ -78,16 +78,11 @@ async function build() {
   camera.fov = 2 * Math.atan(H / 2 / D) * 180 / Math.PI;
   camera.aspect = W / H; camera.position.set(0, 0, D); camera.near = 10; camera.far = D * 4; camera.updateProjectionMatrix();
 
-  // In browsers that recolour SVG images (see lock.js) the layers come from pre-rendered pictures instead of the SVG;
-  // img/env/ holds them for three card shapes (height/width 2.0, 2.17, 2.34) and the closest one is used.
-  let layers;
-  if (document.documentElement.classList.contains('lk')) {
-    const shape = [['200', 2.0], ['217', 2.17], ['234', 2.34]].reduce((p, q) => Math.abs(q[1] - H / W) < Math.abs(p[1] - H / W) ? q : p)[0];
-    layers = ['body', 'left', 'right', 'seal'].map(n => `img/env/${shape}-${n}.webp`);
-  } else {
-    const u = LUX.build(W, H, DPR);
-    layers = [u.body, u.left, u.right, u.seal];
-  }
+  // The four layers are pre-rendered pictures (img/env/, made once from LUX.build) instead of SVG drawn by the browser:
+  // iPhone Safari skips the big embossing filters (no flowers) and Samsung Internet recolours SVG images.
+  // They exist for three card shapes (height/width 2.0, 2.17, 2.34); the closest one to this screen is used.
+  const shape = [['200', 2.0], ['217', 2.17], ['234', 2.34]].reduce((p, q) => Math.abs(q[1] - H / W) < Math.abs(p[1] - H / W) ? q : p)[0];
+  const layers = ['body', 'left', 'right', 'seal'].map(n => `img/env/${shape}-${n}.webp`);
   const [tb, tl, tr, ts] = await Promise.all(layers.map(loadTex));
   if (tap.classList.contains('flat')) return;
   if (parts) {
